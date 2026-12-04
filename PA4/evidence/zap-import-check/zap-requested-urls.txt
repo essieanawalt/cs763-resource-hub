@@ -1,0 +1,21 @@
+GET http://api:8080/api/v1/health HTTP/1.1	HTTP/1.1 200 OK
+GET http://api:8080 HTTP/1.1	HTTP/1.0 0
+GET http://api:8080/api HTTP/1.1	HTTP/1.0 0
+GET http://api:8080/api/v1 HTTP/1.1	HTTP/1.0 0
+GET http://api:8080/api/v1/assets?category=Laptop&departmentProgram=Computer%20Science&availability=available&type=physical&search=laptop&page=1&pageSize=20 HTTP/1.1	HTTP/1.1 200 OK
+POST http://api:8080/api/v1/assets HTTP/1.1	HTTP/1.1 401 Unauthorized
+GET http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001 HTTP/1.1	HTTP/1.1 200 OK
+GET http://api:8080/api/v1/assets HTTP/1.1	HTTP/1.0 0
+PUT http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001 HTTP/1.1	HTTP/1.1 401 Unauthorized
+DELETE http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001 HTTP/1.1	HTTP/1.1 401 Unauthorized
+POST http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001/return HTTP/1.1	HTTP/1.1 401 Unauthorized
+GET http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001 HTTP/1.1	HTTP/1.0 0
+GET http://api:8080/api/v1/assets/tickets?status=pending,approved&assetCategory=Laptop&courseId=10000000-0000-4000-8000-000000000001&researchLabId=20000000-0000-4000-8000-000000000001&projectId=30000000-0000-4000-8000-000000000001&page=1&pageSize=20 HTTP/1.1	HTTP/1.1 200 OK
+POST http://api:8080/api/v1/assets/tickets HTTP/1.1	HTTP/1.1 401 Unauthorized
+GET http://api:8080/api/v1/assets/tickets/ticketId HTTP/1.1	HTTP/1.1 404 Not Found
+GET http://api:8080/api/v1/assets/tickets HTTP/1.1	HTTP/1.0 0
+PUT http://api:8080/api/v1/assets/tickets/ticketId HTTP/1.1	HTTP/1.1 404 Not Found
+DELETE http://api:8080/api/v1/assets/tickets/ticketId HTTP/1.1	HTTP/1.1 404 Not Found
+POST http://api:8080/api/v1/assets/tickets/ticketId/allocate HTTP/1.1	HTTP/1.1 404 Not Found
+GET http://api:8080/api/v1/assets/tickets/ticketId HTTP/1.1	HTTP/1.0 0
+GET http://api:8080/api/v1/assets/allocations?courseId=10000000-0000-4000-8000-000000000001&researchLabId=20000000-0000-4000-8000-000000000002 HTTP/1.1	HTTP/1.1 401 Unauthorized
