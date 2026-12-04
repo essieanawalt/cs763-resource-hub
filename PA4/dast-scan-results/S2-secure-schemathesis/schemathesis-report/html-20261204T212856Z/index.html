@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>document.documentElement.classList.add("js")</script>
+  <title>Schemathesis Report</title>
+  <style>:root {
+  /* No web fonts: opening a report must not reach the network. */
+  --font-family-default: Poppins, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-family-monospace: "JetBrains Mono", ui-monospace, "SF Mono", "Fira Code", Consolas, monospace;
+  --color-background: #1a1a1a;
+  --color-surface-1: #212121;
+  --color-border: #616161;
+  --color-border-subtle: #404040;
+  --color-text-primary: #eaebef;
+  --color-text-secondary: #b6b6b6;
+  --color-text-muted: #8a8a8a;
+  --color-brand-success: #51cd78;
+  --color-brand-warning: #f5b74c;
+  --color-brand-danger: #f76f61;
+  --color-brand-error: var(--color-brand-danger);
+  /* Errors also carry a dashed status bar, so they differ from failures without colour. */
+  --pattern-error: repeating-linear-gradient(180deg,var(--color-brand-error) 0 4px,transparent 4px 7px);
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-2xl: 1.5rem;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--color-background);color:var(--color-text-primary);font-family:var(--font-family-default);font-size:var(--font-size-base);line-height:1.5;-webkit-text-size-adjust:100%}
+/* Fonts like JetBrains Mono draw `->` as an arrow; the `font` shorthand resets this, hence `!important`. */
+*{font-variant-ligatures:none!important}
+h1{margin:0;font-size:inherit;font-weight:inherit;line-height:inherit}
+a{color:var(--color-text-primary)}
+a:hover{color:#fff}
+.container{max-width:1300px;margin:0 auto;padding:0 30px var(--space-lg)}
+
+.report-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--space-sm) var(--space-md);padding:14px 0;border-bottom:1px solid var(--color-border-subtle)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{display:flex;color:var(--color-text-primary)}
+.logo svg{height:22px;width:auto}
+.version-chip{font-family:var(--font-family-monospace);font-size:11px;color:var(--color-text-secondary);border:1px solid var(--color-border-subtle);border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.top-meta{display:flex;align-items:center;gap:var(--space-md);font-size:var(--font-size-xs);color:var(--color-text-secondary)}
+.top-meta b{font-family:var(--font-family-monospace);font-weight:500;color:var(--color-text-primary);white-space:nowrap}
+.tm-eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-text-muted)}
+
+.hero-strip{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.8fr) repeat(3,minmax(0,1fr));gap:1px;margin:var(--space-lg) 0 var(--space-md);background:var(--color-border-subtle);border:1px solid var(--color-border);border-left:4px solid var(--color-border);border-radius:var(--radius-lg);overflow:hidden}
+.hero-strip.is-message{grid-template-columns:minmax(0,1.5fr) minmax(0,4.8fr)}
+.verdict-failed{border-left-color:var(--color-brand-danger)}
+.verdict-passed{border-left-color:var(--color-brand-success)}
+.verdict-errored{border-left-color:var(--color-brand-error);border-left-style:dashed}
+.verdict-interrupted,.verdict-empty,.verdict-unchecked{border-left-color:var(--color-text-muted)}
+.hs-cell{display:flex;flex-direction:column;gap:var(--space-sm);min-width:0;padding:14px 18px;background:var(--color-surface-1)}
+.hero-status-label{font-size:var(--font-size-2xl);font-weight:600;letter-spacing:-0.015em;line-height:1;color:var(--color-text-secondary)}
+.verdict-failed .hero-status-label{color:var(--color-brand-danger)}
+.verdict-passed .hero-status-label{color:var(--color-brand-success)}
+.verdict-errored .hero-status-label{color:var(--color-brand-error)}
+.fail-mix-bar{display:flex;min-height:8px;flex:0 0 22px;background:rgba(255,255,255,0.04);border-radius:var(--radius-sm);overflow:hidden;forced-color-adjust:none}
+.seg-failed{background:var(--color-brand-danger)}
+.seg-passed{background:rgba(81,205,120,0.45)}
+.hs-sub,.hs-stop-note{font-family:var(--font-family-monospace);font-size:var(--font-size-xs);line-height:1.4}
+.hs-sub{color:var(--color-text-secondary)}
+.hs-stop-note{color:var(--color-brand-warning)}
+.m-label,.tk{font-family:var(--font-family-monospace);font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--color-text-secondary)}
+.m-value{font-size:var(--font-size-2xl);font-weight:500;letter-spacing:-0.015em;line-height:1;color:var(--color-text-primary);font-variant-numeric:tabular-nums}
+.m-sub{font-family:var(--font-family-monospace);font-size:var(--font-size-xs);color:var(--color-text-secondary)}
+
+.tf-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.tf-list li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:var(--space-sm);align-items:baseline;font-family:var(--font-family-monospace);font-size:var(--font-size-xs);line-height:1.4}
+.tf-n{text-align:right;color:var(--color-text-secondary);font-variant-numeric:tabular-nums}
+.tf-name{color:var(--color-text-primary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tf-more{grid-column:2;color:var(--color-text-secondary);text-decoration:none}
+.tf-more:hover{color:var(--color-text-primary)}
+
+.hs-explain{justify-content:center;gap:6px}
+.ex-title{font-size:var(--font-size-sm);font-weight:500;color:var(--color-text-primary);line-height:1.4}
+.ex-detail{margin:0;font-family:var(--font-family-monospace);font-size:var(--font-size-xs);color:var(--color-text-secondary);line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.ex-detail code,.ex-tip code{font-family:var(--font-family-monospace);color:var(--color-text-primary);background:var(--color-background);border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);padding:0 5px}
+.ex-tip{margin:0;font-size:var(--font-size-xs);color:var(--color-text-secondary);line-height:1.5}
+.ex-tip b{color:var(--color-text-primary);font-weight:600}
+
+.target-block{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:8px 20px;margin:0 0 var(--space-md);padding:var(--space-md) var(--space-lg);background:var(--color-surface-1);border:1px solid var(--color-border);border-radius:var(--radius-md);font-family:var(--font-family-monospace);font-size:var(--font-size-xs)}
+.tv{display:flex;align-items:baseline;gap:10px;min-width:0;color:var(--color-text-primary)}
+.tv-text{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.55}
+.tv code{font-family:inherit;font-size:1em;color:var(--color-text-secondary);overflow-wrap:anywhere}
+.arg{white-space:nowrap}
+.arg-long{white-space:normal;overflow-wrap:anywhere}
+.tv a{text-decoration:none;border-bottom:1px solid var(--color-border)}
+.tv a:hover{border-bottom-color:var(--color-text-primary)}
+.copy-btn{flex:none;font-family:var(--font-family-monospace);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-text-secondary);background:transparent;border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);padding:1px 7px;cursor:pointer;line-height:1.6}
+.copy-btn::after{content:"Copied";display:block;height:0;overflow:hidden;visibility:hidden}
+.copy-btn:hover{color:var(--color-text-primary);border-color:var(--color-border)}
+.copy-btn:focus-visible{outline:2px solid var(--color-text-primary);outline-offset:2px}
+
+@media (max-width:1000px){
+  .hero-strip,.hero-strip.is-message{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .hs-verdict,.hs-second{grid-column:span 3}
+  .hs-metric{grid-column:span 2}
+  .hs-metric.hs-second{grid-column:span 3}
+  .is-message .hs-verdict,.is-message .hs-explain{grid-column:1/-1}
+}
+@media (max-width:600px){
+  .container{padding:0 16px var(--space-lg)}
+  .hs-cell{padding:12px 14px}
+  .hs-verdict,.hs-second,.hs-metric.hs-second{grid-column:1/-1}
+  .m-value{font-size:1.25rem}
+  .target-block{grid-template-columns:minmax(0,1fr);gap:2px;padding:var(--space-md)}
+  .target-block .tk:not(:first-child){margin-top:10px}
+}
+
+.timeline{margin:0 0 var(--space-md);padding:var(--space-md) var(--space-lg);background:var(--color-surface-1);border:1px solid var(--color-border);border-radius:var(--radius-md)}
+.tl-head{margin-bottom:10px}
+.tl-heading{margin:0;font-family:var(--font-family-monospace);font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.12em;color:var(--color-text-secondary)}
+.tl-rows{display:flex;flex-direction:column;gap:6px}
+.tl-row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:var(--space-md);align-items:center}
+.tl-label{display:flex;flex-direction:column;min-width:0;font-family:var(--font-family-monospace);font-size:var(--font-size-xs);line-height:1.3}
+.tl-name,.tl-lane-name{color:var(--color-text-primary)}
+.tl-sub{color:var(--color-text-muted);font-size:11px}
+.tl-track{position:relative;height:22px;background:var(--color-background);border-radius:var(--radius-sm)}
+.tl-found .tl-track{height:56px;background:none;border-bottom:1px solid var(--color-border-subtle);border-radius:0}
+.tl-svg{display:block;width:100%;height:100%;overflow:visible}
+.tl-area{fill:var(--color-brand-danger);fill-opacity:0.12}
+.tl-line{fill:none;stroke:var(--color-brand-danger);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.tl-quiet{position:absolute;top:0;bottom:0;right:0;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px 8px;background:repeating-linear-gradient(135deg,rgba(255,255,255,0.08) 0 6px,transparent 6px 12px);border-left:1px dashed var(--color-border);font-family:var(--font-family-monospace);font-size:11px;line-height:1.3;color:var(--color-text-secondary);white-space:nowrap;overflow:hidden}
+.tl-span{position:absolute;top:5px;bottom:5px;min-width:2px;background:var(--color-text-muted);border-radius:2px;outline:1px solid var(--color-background)}
+.tl-mark{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--color-brand-danger)}
+.tl-mark::before{content:"";position:absolute;inset:0 -11px}
+.tl-mark:hover,.tl-mark:focus-visible{width:4px;margin-left:-2px;background:var(--color-text-primary);z-index:6}
+.tl-mark:focus-visible{outline:2px solid var(--color-text-primary);outline-offset:2px}
+.tl-count{position:absolute;top:-3px;left:4px;padding:0 3px;font:600 9px/1.4 var(--font-family-monospace);color:var(--color-background);background:var(--color-brand-danger);border-radius:3px;pointer-events:none}
+.tl-q-short{display:none}
+.tl-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tl-mark:hover .tl-vh,.tl-mark:focus-visible .tl-vh{top:calc(100% + 6px);left:-8px;z-index:3;width:max-content;max-width:340px;height:auto;padding:6px 8px;overflow:visible;clip:auto;white-space:normal;font:11px/1.5 var(--font-family-monospace);color:var(--color-text-primary);background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius-sm);pointer-events:none}
+.tl-tip-end:hover .tl-vh,.tl-tip-end:focus-visible .tl-vh{left:auto;right:-8px}
+.tl-mark-end .tl-count{left:auto;right:4px}
+.tl-span-stopped{border-top-right-radius:0;border-bottom-right-radius:0;box-shadow:2px 0 0 0 var(--color-text-primary)}
+.tl-axis{position:relative;height:16px;font-family:var(--font-family-monospace);font-size:10px;color:var(--color-text-muted);font-variant-numeric:tabular-nums}
+.tl-tick{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.tl-tick:first-child{transform:none}
+.tl-end{right:0;transform:none;color:var(--color-text-secondary)}
+@media (max-width:600px){
+  .timeline{padding:var(--space-md)}
+  .tl-row{grid-template-columns:minmax(0,1fr);gap:4px}
+  .tl-label{flex-direction:row;flex-wrap:wrap;gap:0 var(--space-sm)}
+  .tl-axis-row .tl-label{display:none}
+  .tl-mark{display:none}
+  .tl-q-long{display:none}
+  .tl-q-short{display:inline}
+}
+
+.ops{margin:0 0 var(--space-md);background:var(--color-surface-1);border:1px solid var(--color-border);border-radius:var(--radius-md)}
+.ops-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-family:var(--font-family-monospace);font-size:var(--font-size-sm)}
+.ops-table thead th{padding:10px var(--space-md);text-align:left;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.12em;color:var(--color-text-secondary);background:var(--color-surface-1);border-bottom:1px solid var(--color-border)}
+.ops-table thead th:first-child{width:52%}
+.ops-table thead th:last-child{width:9%}
+.ops-table .numeric{position:relative;padding-right:44px;text-align:right;font-variant-numeric:tabular-nums}
+.ops-table tr:last-child>*{border-bottom:0}
+.ops-table>:last-child>tr:last-child>:first-child{border-bottom-left-radius:var(--radius-md)}
+.ops-table>:last-child>tr:last-child>:last-child{border-bottom-right-radius:var(--radius-md)}
+
+.group-row>*{padding:8px var(--space-md);text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;background:var(--color-background);border-bottom:1px solid var(--color-border-subtle)}
+.ops-group+.ops-group .group-row>*,.ops-group+tfoot tr:first-child>*{border-top:1px solid var(--color-border-subtle)}
+.group-count{margin-left:8px;color:var(--color-text-muted);font-weight:500}
+.group-failed .group-title{color:var(--color-brand-danger)}
+.group-passed .group-title{color:var(--color-brand-success)}
+.group-errored .group-title{color:var(--color-brand-error)}
+.group-skipped .group-title{color:var(--color-text-secondary)}
+.group-row .group-note{padding-right:44px;white-space:nowrap;text-align:right;font-weight:500;text-transform:none;letter-spacing:0;font-size:11px;color:var(--color-text-muted)}
+
+.group-toggle{display:inline-flex;align-items:center;gap:0;cursor:pointer;border-radius:var(--radius-sm)}
+.group-toggle input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.group-toggle:focus-within{outline:2px solid var(--color-text-primary);outline-offset:3px}
+.group-toggle .chev{width:6px;height:6px;margin-right:10px;border-right:1.5px solid var(--color-text-secondary);border-bottom:1.5px solid var(--color-text-secondary);transform:rotate(45deg) translateY(-2px);transition:transform .12s}
+.group-toggle .tg-hint{margin-left:12px;font-weight:500;text-transform:none;letter-spacing:0;font-size:11px;color:var(--color-text-secondary)}
+.group-toggle .tg-hint::before{content:"Hide"}
+.ops-group:has(.group-toggle input:not(:checked)) .op-row{display:none}
+.ops-group:has(.group-toggle input:not(:checked)) .chev{transform:rotate(-45deg)}
+.ops-group:has(.group-toggle input:not(:checked)) .tg-hint::before{content:"Show"}
+.group-toggle:hover .tg-hint{color:var(--color-text-primary)}
+
+.op-row td{padding:9px var(--space-md);border-bottom:1px solid var(--color-border-subtle);vertical-align:baseline}
+.op-row:hover td{background-color:rgba(255,255,255,0.03)}
+.op-row td:first-child{box-shadow:inset 3px 0 0 0 var(--color-border)}
+.row-failed td:first-child{box-shadow:inset 3px 0 0 0 var(--color-brand-danger)}
+.row-passed td:first-child{box-shadow:inset 3px 0 0 0 rgba(81,205,120,0.45)}
+.row-errored td:first-child{box-shadow:none;background-image:var(--pattern-error);background-size:3px 100%;background-repeat:no-repeat}
+.row-skipped td{color:var(--color-text-secondary)}
+.op{display:flex;align-items:baseline;gap:10px;min-width:0}
+.path{min-width:0;overflow-wrap:anywhere;color:var(--color-text-primary)}
+.row-skipped .path{color:var(--color-text-secondary)}
+.none{color:var(--color-text-muted)}
+
+:root{--color-http-get:#60a5fa;--color-http-post:var(--color-brand-success);--color-http-put:var(--color-brand-warning);--color-http-patch:#2dd4bf;--color-http-delete:var(--color-brand-danger);--color-http-head:#a78bfa;--color-http-options:var(--color-text-secondary);--color-http-trace:var(--color-text-secondary)}
+.method{flex:none;box-sizing:content-box;width:7ch;font-family:var(--font-family-monospace);padding:1px 6px;text-align:center;font-size:11px;font-weight:600;border:1px solid currentColor;border-radius:var(--radius-sm);color:var(--color-text-secondary)}
+.method.get{color:var(--color-http-get)}
+.method.post{color:var(--color-http-post)}
+.method.put{color:var(--color-http-put)}
+.method.patch{color:var(--color-http-patch)}
+.method.delete{color:var(--color-http-delete)}
+.method.head{color:var(--color-http-head)}
+.method.options{color:var(--color-http-options)}
+
+.failure-title{color:var(--color-brand-danger)}
+.fx{margin-left:6px;color:var(--color-text-muted);font-size:11px}
+.fails summary{list-style:none;cursor:pointer;border-radius:var(--radius-sm)}
+.fails summary::-webkit-details-marker{display:none}
+.fails summary:focus-visible{outline:2px solid var(--color-text-primary);outline-offset:3px}
+.more{display:inline-block;margin-left:8px;padding:0 6px;font-size:11px;line-height:1.6;white-space:nowrap;color:var(--color-text-secondary);border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);vertical-align:1px}
+.fails summary:hover .more{color:var(--color-text-primary);border-color:var(--color-border)}
+.more .m-open{display:none}
+.fails[open] .more .m-open{display:inline}
+.fails[open] .more .m-closed{display:none}
+.more-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.more-list li{color:var(--color-brand-danger)}
+.op-note{color:var(--color-text-secondary)}
+.row-errored .op-note{color:var(--color-brand-error)}
+
+.ops-table tfoot td{padding:10px var(--space-md);font-size:var(--font-size-xs);color:var(--color-text-secondary);border-bottom:1px solid var(--color-border-subtle)}
+.ops-table tfoot tr:last-child td{border-bottom:0}
+.foot-label{display:block;margin-bottom:4px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--color-text-secondary)}
+.run-level-row ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.run-level-row li{color:var(--color-brand-danger)}
+
+@media (max-width:1000px){
+  .ops-table thead th:first-child{width:50%}
+  .ops-table thead th:last-child{width:72px}
+}
+@media (max-width:600px){
+  .ops-table,.ops-table tbody,.ops-table tfoot,.ops-table tr,.ops-table td,.ops-table th{display:block;width:auto}
+  .ops-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .ops-table .group-row{display:flex;align-items:baseline}
+  .group-row>*{display:block;border-top:0}
+  .group-row>:first-child{flex:1}
+  .ops-group+.ops-group .group-row,.ops-group+tfoot{border-top:1px solid var(--color-border-subtle)}
+  .op-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;padding:10px 14px;border-bottom:1px solid var(--color-border-subtle);box-shadow:inset 3px 0 0 0 var(--color-border)}
+  .row-failed{box-shadow:inset 3px 0 0 0 var(--color-brand-danger)}
+  .row-passed{box-shadow:inset 3px 0 0 0 rgba(81,205,120,0.45)}
+  .row-errored{box-shadow:none;background-image:var(--pattern-error);background-size:3px 100%;background-repeat:no-repeat}
+  .ops-group:last-of-type .op-row:last-child{border-bottom:0}
+  .op-row td{padding:0;border:0;box-shadow:none!important;background:none!important}
+  .op-row .numeric{grid-column:2;grid-row:1;font-size:var(--font-size-xs);color:var(--color-text-secondary)}
+  .op-row .numeric:not(.na)::after{content:" cases"}
+  .op-row .numeric.one::after{content:" case"}
+  .op-row .failures-cell{grid-column:1/-1;margin-top:6px;font-size:var(--font-size-xs)}
+  .op-row .failures-cell:empty{display:none}
+  .op{flex-wrap:wrap;row-gap:4px}
+  .method{padding:0 5px;font-size:10px}
+  .group-row .group-note{font-size:10px}
+}
+.detail-row>td{padding:12px var(--space-md) 16px;border-bottom:1px solid var(--color-border-subtle)}
+.detail-failed>td{box-shadow:inset 3px 0 0 0 var(--color-brand-danger)}
+.detail-errored>td{background-image:var(--pattern-error);background-size:3px 100%;background-repeat:no-repeat}
+.trace>summary{display:inline-flex;align-items:center;gap:8px;min-height:24px;list-style:none;cursor:pointer;border-radius:var(--radius-sm);font-size:var(--font-size-xs);color:var(--color-text-secondary)}
+.trace>summary::-webkit-details-marker{display:none}
+.trace>summary:hover{color:var(--color-text-primary)}
+.trace>summary:focus-visible{outline:2px solid var(--color-text-primary);outline-offset:3px}
+.dchev{flex:none;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .12s}
+details[open]>summary>.dchev{transform:rotate(45deg) translate(-1px,-1px)}
+
+.case-list{margin:0;border-radius:var(--radius-md);background:var(--color-background)}
+.case{position:relative;padding:18px 20px}
+.case+.case{border-top:1px solid var(--color-border)}
+.case-body{min-width:0;display:flex;flex-direction:column;gap:14px}
+.case-body>:first-child{padding-right:84px}
+.case-meta{position:absolute;top:19px;right:20px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-family:var(--font-family-monospace);font-size:11px;color:var(--color-text-muted);text-align:right}
+.case-id{color:var(--color-text-secondary)}
+.case-identity code{font-family:inherit;color:var(--color-text-secondary)}
+.case-owner{display:flex;align-items:baseline;gap:8px;font-family:var(--font-family-monospace);font-size:12px}
+.case-owner .method{padding:0 5px;font-size:10px}
+
+.finding{display:flex;flex-direction:column;gap:4px;min-width:0}
+.finding-title{margin:0;display:flex;align-items:baseline;gap:8px;font-family:var(--font-family-default);font-size:var(--font-size-sm);font-weight:600;line-height:1.4;color:var(--color-text-primary)}
+.finding-title::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--color-brand-danger);transform:translateY(-1px)}
+.case-error .finding-title::before{background:var(--color-brand-error);border-radius:1px}
+.violations{font-family:var(--font-family-monospace);font-size:11px;font-weight:400;color:var(--color-text-muted)}
+.msg{margin:0 0 0 14px;max-height:22em;overflow:auto;font-family:var(--font-family-monospace);font-size:12px;line-height:1.6;color:var(--color-text-secondary);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg+.msg{margin-top:8px;padding-top:8px;border-top:1px dashed var(--color-border-subtle)}
+.case-error .msg.lead{margin-left:0;color:var(--color-text-primary)}
+.case-error .msg-detail{margin-top:4px}
+
+.evidence{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ev-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.ev-label{font-family:var(--font-family-monospace);font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:var(--color-text-muted)}
+.status{font-family:var(--font-family-monospace);font-size:12px;color:var(--color-text-secondary)}
+.status-code{font-weight:600;color:var(--color-text-primary)}
+.s5xx .status-code{color:var(--color-brand-danger)}
+.s4xx .status-code{color:var(--color-brand-warning)}
+.body-inline{font-family:var(--font-family-monospace);font-size:12px;color:var(--color-text-secondary);overflow-wrap:anywhere}
+.body{margin:0;padding:8px 10px;max-height:22em;overflow:auto;background:var(--color-surface-1);border-radius:var(--radius-sm);font:12px/1.55 var(--font-family-monospace);color:var(--color-text-secondary);white-space:pre-wrap;overflow-wrap:anywhere}
+.trunc{color:var(--color-text-muted)}
+.body-placeholder{font-family:var(--font-family-monospace);font-size:12px;color:var(--color-text-muted)}
+
+.repro{position:relative;min-width:0;background:var(--color-surface-1);border-radius:var(--radius-sm)}
+.repro .copy-btn{position:absolute;top:6px;right:6px;background:var(--color-surface-1)}
+.cmd{margin:0;padding:7px 10px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 var(--font-family-monospace);color:var(--color-text-primary);border-radius:var(--radius-sm)}
+/* Wrapped lines of a single command stay clear of Copy. */
+.repro>.cmd{padding-right:76px}
+.repro>.cmd+.copy-btn{box-shadow:0 0 0 6px var(--color-surface-1)}
+.cmd:focus-visible{outline:2px solid var(--color-text-primary);outline-offset:-2px}
+.steps{list-style:none;margin:0;padding:8px 0;counter-reset:step;display:flex;flex-direction:column;gap:6px}
+.steps>li{counter-increment:step;display:grid;grid-template-columns:28px minmax(0,1fr);row-gap:0}
+.steps>li::before{content:counter(step);grid-row:1/3;padding-top:1px;font:11px/1.6 var(--font-family-monospace);color:var(--color-text-muted);text-align:right}
+.steps .cmd{padding:2px 10px 4px}
+.step-req{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:0 72px 0 10px;font:12px/1.6 var(--font-family-monospace);color:var(--color-text-secondary);overflow-wrap:anywhere;min-width:0}
+.steps>li+li .step-req{padding-right:10px}
+.step-req .method{padding:0 5px;font-size:10px}
+.step-failed{font-size:11px;color:var(--color-brand-danger)}
+.replay{margin:0;font-size:12px;color:var(--color-text-muted)}
+.replay code{font-family:var(--font-family-monospace);color:var(--color-text-secondary)}
+.method.trace{color:var(--color-http-trace)}
+
+.trace>summary{margin-top:6px}
+.trace-where code{font-family:var(--font-family-monospace);color:var(--color-text-secondary)}
+.trace pre{margin:6px 0 0;padding:8px 10px;max-height:24em;overflow:auto;background:var(--color-surface-1);border-radius:var(--radius-sm);font:12px/1.55 var(--font-family-monospace);color:var(--color-text-secondary);white-space:pre;scrollbar-width:thin}
+.tip{margin:0;font-size:12px;line-height:1.5;color:var(--color-text-secondary)}
+
+
+@media (max-width:600px){
+  .detail-row{box-shadow:inset 3px 0 0 0 var(--color-brand-danger)}
+  .detail-row.detail-errored{box-shadow:none;background-image:var(--pattern-error);background-size:3px 100%;background-repeat:no-repeat}
+  .detail-row>td{padding:10px 14px 12px;box-shadow:none}
+  .case-list{margin-left:0}
+  .case{padding:14px 12px}
+  .case-meta{top:15px;right:12px}
+  .case-body>:first-child{padding-right:64px}
+  .msg{margin-left:0}
+}
+
+.has-details{position:relative;transform:translateZ(0)}
+.row-toggle::after{content:"";position:absolute;inset:0;z-index:1;cursor:pointer}
+.row-open{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.row-toggle:has(.row-open:focus-visible)::after{outline:2px solid var(--color-text-primary);outline-offset:-2px;border-radius:var(--radius-sm)}
+.has-details .fails summary{position:relative;z-index:2}
+.rchev{position:absolute;top:16px;right:20px;width:7px;height:7px;border-right:1.5px solid var(--color-text-secondary);border-bottom:1.5px solid var(--color-text-secondary);transform:rotate(-45deg);transition:transform .12s}
+.has-details:hover .rchev{border-color:var(--color-text-primary)}
+.has-details:has(.row-open:checked) .rchev{transform:rotate(45deg);top:13px}
+/* Details are hidden only where :has() can reveal them again; elsewhere they stay visible and the toggle is dropped. */
+@supports selector(:has(*)){.ops-table .detail-row:not(.has-details:has(.row-open:checked)+.detail-row){display:none}}
+@supports not selector(:has(*)){.rchev,.row-toggle{display:none}}
+.run-level-row.has-details>td{vertical-align:top}
+.run-level-row.has-details>td:first-child{box-shadow:inset 3px 0 0 0 var(--color-brand-danger)}
+.ops-table tfoot .rchev{top:28px}
+.ops-table tfoot .has-details:has(.row-open:checked) .rchev{top:25px}
+.ops-table tfoot .numeric{padding-right:44px}
+
+@media (max-width:600px){
+  .ops-table .numeric{padding-right:0}
+  .group-row .group-note{padding-right:16px}
+  .op-row.has-details .numeric{padding-right:22px}
+  .rchev,.ops-table tfoot .rchev{top:50%;margin-top:-4px;right:2px}
+  .has-details:has(.row-open:checked) .rchev,.ops-table tfoot .has-details:has(.row-open:checked) .rchev{top:50%;margin-top:-6px}
+  .run-level-row.has-details{box-shadow:inset 3px 0 0 0 var(--color-brand-danger)}
+  .run-level-row.has-details>td:first-child{box-shadow:none}
+  .run-level-row.has-details{display:grid;grid-template-columns:minmax(0,1fr) 18px;column-gap:12px;padding:10px 14px;border-bottom:1px solid var(--color-border-subtle)}
+  .ops-table tfoot .run-level-row.has-details>td{padding:0;border:0}
+  .ops-table tfoot .run-level-row .numeric{padding-right:0}
+  .ops-group:first-of-type .group-row>:first-child{border-top-left-radius:var(--radius-md)}
+  .ops-group:first-of-type .group-row>:last-child{border-top-right-radius:var(--radius-md)}
+}
+.warnings{margin:0 0 var(--space-md);padding:12px 18px 14px;background:var(--color-surface-1);border:1px solid var(--color-border);border-left:4px solid var(--color-brand-warning);border-radius:var(--radius-md)}
+.w-heading{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;font:600 11px var(--font-family-monospace);text-transform:uppercase;letter-spacing:0.12em}
+.w-heading{color:var(--color-brand-warning)}
+.w-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.warning+.warning{border-top:1px solid var(--color-border-subtle)}
+.warning{font-size:var(--font-size-sm);scroll-margin-top:16px}
+.startup{display:flex;gap:10px;align-items:baseline;padding:8px 0;line-height:1.5;color:var(--color-text-primary)}
+.warning code,.w-tip code{font-family:var(--font-family-monospace);font-size:12px;color:var(--color-text-primary);background:var(--color-background);border:1px solid var(--color-border-subtle);border-radius:var(--radius-sm);padding:0 4px}
+.warning summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:8px 0;list-style:none;cursor:pointer;border-radius:var(--radius-sm)}
+.warning summary::-webkit-details-marker{display:none}
+.warning summary:focus-visible{outline:2px solid var(--color-text-primary);outline-offset:2px}
+.warning summary .dchev{align-self:center;margin-right:2px;color:var(--color-text-secondary)}
+.warning summary:hover .dchev{color:var(--color-text-primary)}
+.w-title{font-weight:600;color:var(--color-text-primary)}
+.warning.note .w-title{font-weight:500}
+.w-summary{flex:1 1 20em;min-width:0;color:var(--color-text-secondary)}
+.w-body{display:flex;flex-direction:column;gap:12px;margin:0 0 12px 18px}
+.w-group{display:flex;flex-direction:column;gap:6px}
+.w-group-title{margin:0;font:500 12px var(--font-family-default);color:var(--color-text-secondary)}
+.w-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font:12px/1.5 var(--font-family-monospace)}
+.w-items li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0}
+.w-op{display:inline-flex;align-items:baseline;gap:8px;min-width:0;color:var(--color-text-primary);text-decoration:none}
+.w-op .method{padding:0 5px;font-size:10px}
+.w-op .path{overflow-wrap:anywhere}
+a.w-op:hover .path{text-decoration:underline}
+.w-item-note{color:var(--color-text-secondary);overflow-wrap:anywhere}
+.w-more .more{margin-left:0}
+.w-more[open] summary{margin-bottom:4px}
+.w-details{flex-basis:100%;margin:0;padding-left:2px;font-size:11px;color:var(--color-text-secondary);white-space:pre-wrap;overflow-wrap:anywhere}
+.w-tip{margin:0;font-size:12px;line-height:1.5;color:var(--color-text-secondary);white-space:pre-wrap}
+.w-tip b{font-weight:600;color:var(--color-text-primary)}
+.hs-caveat{align-self:flex-start;font:12px/1.4 var(--font-family-monospace);color:var(--color-brand-warning);text-decoration:none;border-bottom:1px dotted var(--color-brand-warning)}
+.hs-caveat:hover{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.verdict-passed.at-risk{border-left-color:var(--color-brand-warning)}
+.row-warn,.row-known{position:relative;z-index:2;flex:none;color:var(--color-brand-warning);align-self:center;padding:0 6px;font:500 10px/1.6 var(--font-family-monospace);text-decoration:none;white-space:nowrap;border:1px solid currentColor;border-radius:var(--radius-sm)}
+.row-known{color:var(--color-text-secondary)}
+.row-warn:hover,.row-known:hover{color:var(--color-text-primary)}
+.row-warn:focus-visible,.row-known:focus-visible{outline:2px solid var(--color-text-primary);outline-offset:2px}
+@media (max-width:600px){
+  .warnings{padding:10px 14px 12px}
+  .w-body{margin-left:0}
+  .startup{flex-direction:column;gap:2px}
+}
+.hs-exit{align-self:flex-start;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:12px/1.4 var(--font-family-monospace);color:var(--color-brand-warning);text-decoration:none;border-bottom:1px dotted var(--color-brand-warning)}
+.hs-exit:hover{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+
+.phases{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 24px}
+.phase{display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap}
+.phase::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;transform:translateY(-1px);background:var(--color-text-muted)}
+.ph-name{color:var(--color-text-primary)}
+.ph-outcome{color:var(--color-text-secondary)}
+.phase-passed::before{background:var(--color-brand-success)}
+.phase-failed::before{background:var(--color-brand-danger)}
+.phase-errored::before{background:var(--color-brand-error);border-radius:1px}
+.phase-failed .ph-outcome{color:var(--color-brand-danger)}
+.phase-errored .ph-outcome{color:var(--color-brand-error)}
+.phase-skipped::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--color-border)}
+.phase-skipped .ph-name,.phase-skipped .ph-outcome{color:var(--color-text-muted)}
+
+.checks-inline{display:flex;flex-wrap:wrap;gap:2px 14px}
+.checks-inline code{color:var(--color-text-primary);white-space:nowrap}
+.checks-inline .more{margin-left:0}
+.checks-rest{margin-top:4px}
+
+.tk[id]{scroll-margin-top:16px}
+.tv-note{display:flex;flex-direction:column;gap:4px}
+.tv-note p{margin:0}
+.rn-facts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 24px}
+.rn-facts .k{color:var(--color-text-secondary)}
+.rn-facts .v{margin-left:6px;color:var(--color-text-primary);font-variant-numeric:tabular-nums}
+.note-error{display:flex;gap:8px;align-items:baseline;color:var(--color-brand-warning);overflow-wrap:anywhere}
+.note-error::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--color-brand-warning);transform:translateY(-1px)}
+.run-notes{margin:var(--space-md) 0;scroll-margin-top:16px}
+.rn-title{margin:0 0 8px;font:600 var(--font-size-sm) var(--font-family-default);color:var(--color-text-primary)}
+.run-notes .finding-title::before{background:var(--color-text-muted)}
+.run-notes .case-list{background:var(--color-surface-1);border:1px solid var(--color-border);border-radius:var(--radius-md)}
+.run-notes .repro,.run-notes .body{background:var(--color-background)}
+.ex-link{font:12px/1.5 var(--font-family-monospace);color:var(--color-text-primary);overflow-wrap:anywhere}
+
+@media (max-width:600px){
+  .phases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+  .phase{flex-wrap:wrap;column-gap:6px;white-space:normal}
+  .ph-name{white-space:nowrap}
+  .ph-outcome{flex-basis:100%;padding-left:13px}
+}
+
+html:not(.js) .js-only{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ops-table tr[hidden],.ops-table tbody[hidden],.case[hidden],.filtered-note[hidden]{display:none!important}
+.tf-list li{grid-template-columns:max-content minmax(0,1fr)}
+.tf-list .tf-n{min-width:2ch}
+.tf-list a.tf-name{text-decoration:underline dotted var(--color-border);text-underline-offset:3px}
+.tf-list a.tf-name:hover{text-decoration-color:var(--color-text-primary)}
+.filter-bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px var(--space-md);background:var(--color-surface-1);border-bottom:1px solid var(--color-border);border-radius:var(--radius-md) var(--radius-md) 0 0;font:12px var(--font-family-monospace);color:var(--color-text-secondary)}
+.fb-search{position:relative;display:flex;align-items:center;flex:1 1 200px;max-width:320px}
+.fb-input,.fb-select{height:28px;padding:0 8px;background:var(--color-background);color:var(--color-text-primary);border:1px solid var(--color-border);border-radius:var(--radius-sm);font:inherit}
+.fb-input{width:100%;padding-right:30px}
+.fb-input::placeholder{color:var(--color-text-muted)}
+.fb-key{position:absolute;right:6px;padding:0 5px;font:10px/1.5 var(--font-family-monospace);color:var(--color-text-muted);border:1px solid var(--color-border-subtle);border-radius:3px;pointer-events:none}
+.fb-input:focus+.fb-key{display:none}
+.fb-select{max-width:250px;cursor:pointer}
+.fb-set{display:inline-flex;border:1px solid var(--color-border);border-radius:var(--radius-sm);overflow:hidden}
+.fb-btn{height:26px;padding:0 9px;background:none;border:0;color:var(--color-text-secondary);font:inherit;cursor:pointer;white-space:nowrap}
+.fb-set .fb-btn+.fb-btn{border-left:1px solid var(--color-border)}
+.fb-btn:hover{color:var(--color-text-primary);background:rgba(255,255,255,0.05)}
+.fb-btn[aria-pressed=true]{background:var(--color-text-primary);color:var(--color-background);font-weight:600}
+.fb-methods .fb-btn.get{color:var(--color-http-get)}
+.fb-methods .fb-btn.post{color:var(--color-http-post)}
+.fb-methods .fb-btn.put{color:var(--color-http-put)}
+.fb-methods .fb-btn.patch{color:var(--color-http-patch)}
+.fb-methods .fb-btn.delete{color:var(--color-http-delete)}
+.fb-methods .fb-btn.head{color:var(--color-http-head)}
+.fb-methods .fb-btn[aria-pressed=true]{color:var(--color-background)}
+.fb-methods .fb-btn.get[aria-pressed=true]{background:var(--color-http-get)}
+.fb-methods .fb-btn.post[aria-pressed=true]{background:var(--color-http-post)}
+.fb-methods .fb-btn.put[aria-pressed=true]{background:var(--color-http-put)}
+.fb-methods .fb-btn.patch[aria-pressed=true]{background:var(--color-http-patch)}
+.fb-methods .fb-btn.delete[aria-pressed=true]{background:var(--color-http-delete)}
+.fb-methods .fb-btn.head[aria-pressed=true]{background:var(--color-http-head)}
+.fb-status{display:flex;align-items:center;gap:12px;margin:0 0 0 auto;white-space:nowrap}
+.fb-count b{font-weight:600;color:var(--color-text-primary)}
+.fb-clear,.fb-empty button{padding:0;background:none;border:0;font:inherit;color:var(--color-text-primary);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.fb-input:focus-visible,.fb-select:focus-visible,.fb-btn:focus-visible,.fb-clear:focus-visible,.fb-empty button:focus-visible{outline:2px solid var(--color-text-primary);outline-offset:2px}
+.fb-empty td{padding:28px var(--space-md);text-align:center;font:var(--font-size-sm) var(--font-family-default);color:var(--color-text-secondary)}
+.filtered-note{margin:0 0 8px;font:12px var(--font-family-monospace);color:var(--color-text-muted)}
+@media (max-width:600px){
+  .filter-bar{position:static}
+  .fb-search{flex-basis:100%;max-width:none}
+  .fb-select{max-width:100%}
+  .fb-status{flex-basis:100%;margin-left:0}
+}
+.permalink{position:relative;z-index:2;flex:none;padding:0 4px;font:12px var(--font-family-monospace);color:var(--color-text-muted);text-decoration:none;border-radius:var(--radius-sm);opacity:0}
+.op-row:hover .permalink,.permalink:focus-visible,.permalink.copied{opacity:1}
+.permalink:hover{color:var(--color-text-primary)}
+.permalink:focus-visible,a.permalink-id:focus-visible{outline:2px solid var(--color-text-primary);outline-offset:1px}
+.permalink.copied::after,a.permalink-id.copied::after{content:" link copied";color:var(--color-text-secondary)}
+@media (hover:none){.permalink{opacity:1}}
+a.permalink-id{text-decoration:none;border-bottom:1px dotted var(--color-border)}
+a.permalink-id:hover{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.fcode{font-family:var(--font-family-monospace);font-size:11px;font-weight:400;color:var(--color-text-muted);text-decoration:none;border-bottom:1px dotted var(--color-border)}
+.fcode:hover{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+/* Marks the code as a link that leaves the report. */
+.fcode::after{content:"";display:inline-block;width:7px;height:7px;margin-left:3px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Cpath d='M4 1h5v5M9 1 4.5 5.5M7.5 6.5V9H1V2.5h2.5'/%3E%3C/svg%3E") center/contain no-repeat}</style>
+</head>
+<body>
+  <main class="container">
+<header class="report-top"><div class="brand"><span class="logo"><svg role="img" aria-label="Schemathesis" xmlns="http://www.w3.org/2000/svg" width="217" height="29" viewBox="0 0 217 29">
+<path d="M210.132 21.5544C207.301 21.5544 204.736 19.9517 204.656 17.3339H208.075C208.182 18.349 209.09 18.9634 210.186 18.9634H211.361C212.456 18.9634 213.151 18.4558 213.151 17.601C213.151 16.7729 212.563 16.399 211.414 16.212L208.583 15.6777C206.286 15.2503 204.923 13.8346 204.923 11.7778C204.923 9.29351 207.274 7.66406 209.892 7.66406H211.147C213.712 7.66406 216.169 9.2668 216.223 11.6976H212.91C212.804 10.8428 212.056 10.2552 211.121 10.2552H209.945C209.01 10.2552 208.316 10.6825 208.316 11.5106C208.316 12.1784 208.823 12.6058 209.919 12.8195L212.803 13.3538C215.234 13.8079 216.57 14.8229 216.57 17.2805C216.57 19.8181 214.219 21.5544 211.414 21.5544H210.132Z" fill="currentColor"/>
+<path d="M199.013 21.3392V7.87623H202.459V21.3392H199.013ZM198.906 2.64062H202.593V5.73925H198.906V2.64062Z" fill="currentColor"/>
+<path d="M190.39 21.5544C187.559 21.5544 184.994 19.9517 184.914 17.3339H188.333C188.44 18.349 189.348 18.9634 190.444 18.9634H191.619C192.714 18.9634 193.409 18.4558 193.409 17.601C193.409 16.7729 192.821 16.399 191.672 16.212L188.841 15.6777C186.544 15.2503 185.181 13.8346 185.181 11.7778C185.181 9.29351 187.532 7.66406 190.15 7.66406H191.405C193.97 7.66406 196.427 9.2668 196.48 11.6976H193.168C193.061 10.8428 192.313 10.2552 191.378 10.2552H190.203C189.268 10.2552 188.574 10.6825 188.574 11.5106C188.574 12.1784 189.081 12.6058 190.176 12.8195L193.061 13.3538C195.492 13.8079 196.828 14.8229 196.828 17.2805C196.828 19.8181 194.477 21.5544 191.672 21.5544H190.39Z" fill="currentColor"/>
+<path d="M169.859 14.5825C169.859 10.2017 173.172 7.66406 176.244 7.66406H177.366C180.838 7.66406 183.403 10.549 183.403 14.1819C183.403 14.7962 183.349 15.2236 183.349 15.3572H173.305C173.546 17.5209 174.801 18.6962 176.324 18.6962H177.419C178.728 18.6962 179.796 17.8414 179.983 16.7997H183.269C182.975 19.6044 180.437 21.5544 177.366 21.5544H176.297C172.611 21.5544 169.859 18.6428 169.859 14.5825ZM173.439 12.9264H180.01C179.93 11.4572 178.755 10.3353 177.366 10.3353H176.297C175.042 10.3353 173.893 11.2435 173.439 12.9264Z" fill="currentColor"/>
+<path d="M154.438 21.3392V2.64062H157.883V9.74609C158.578 8.59746 160.101 7.66253 161.677 7.66253H162.959C165.523 7.66253 167.714 9.85294 167.714 12.818V21.3392H164.268V13.5392C164.268 11.9632 163.333 10.7344 161.89 10.7344H160.875C159.112 10.7344 157.883 12.2303 157.883 14.1536V21.3392H154.438Z" fill="currentColor"/>
+<path d="M144.979 4.61434L148.425 3.17188V7.87323H152.565V10.7582H148.425V16.9821C148.425 18.104 149.039 18.4513 149.947 18.4513H152.458V21.3362H148.986C146.475 21.3362 144.979 20.1075 144.979 17.3561V10.7582H142.094V7.87323H144.979V4.61434Z" fill="currentColor"/>
+<path d="M132.853 21.5544C129.861 21.5544 127.938 19.9517 127.938 17.5743C127.938 15.1168 129.994 13.5942 133.066 13.2736L137.153 12.7928V12.4723C137.153 11.1634 136.218 10.4154 134.963 10.4154H133.841C132.559 10.4154 131.597 11.1099 131.517 12.312H128.044C128.205 9.37365 130.903 7.66406 133.814 7.66406H134.936C138.435 7.66406 140.599 9.90789 140.599 12.5791V17.4675C140.599 18.3757 141.053 18.4558 142.229 18.4558V21.3407H139.851C138.462 21.3407 137.634 20.7264 137.554 19.6044C136.672 20.8332 134.936 21.5544 132.853 21.5544ZM131.437 17.4408C131.437 18.349 132.211 18.9366 133.44 18.9366C135.791 18.9366 137.153 17.601 137.153 15.7312V15.2503L133.707 15.7045C132.238 15.9182 131.437 16.399 131.437 17.4408Z" fill="currentColor"/>
+<path d="M104.195 21.3407V7.87776H107.641V9.74762C108.309 8.54557 109.778 7.66406 111.167 7.66406H112.289C114.399 7.66406 115.361 8.57228 116.109 9.69419C116.884 8.6257 118.406 7.66406 120.009 7.66406H121.104C123.802 7.66406 125.806 9.82776 125.806 12.7394V21.3407H122.36V13.4873C122.36 11.8846 121.532 10.736 120.249 10.736H119.314C117.819 10.736 116.723 12.2319 116.723 14.1551V21.3407H113.277V13.4873C113.277 11.8312 112.449 10.736 111.194 10.736H110.259C108.736 10.736 107.641 12.2853 107.641 14.1551V21.3407H104.195Z" fill="currentColor"/>
+<path d="M88.3438 14.5825C88.3438 10.2017 91.6561 7.66406 94.728 7.66406H95.8499C99.3225 7.66406 101.887 10.549 101.887 14.1819C101.887 14.7962 101.833 15.2236 101.833 15.3572H91.7896C92.03 17.5209 93.2855 18.6962 94.8081 18.6962H95.9033C97.2122 18.6962 98.2807 17.8414 98.4677 16.7997H101.753C101.459 19.6044 98.9218 21.5544 95.8499 21.5544H94.7814C91.0951 21.5544 88.3438 18.6428 88.3438 14.5825ZM91.9232 12.9264H98.4944C98.4143 11.4572 97.2389 10.3353 95.8499 10.3353H94.7814C93.5259 10.3353 92.3773 11.2435 91.9232 12.9264Z" fill="currentColor"/>
+<path d="M72.9141 21.3392V2.64062H76.3599V9.74609C77.0545 8.59746 78.5771 7.66253 80.1531 7.66253H81.4353C83.9997 7.66253 86.1901 9.85294 86.1901 12.818V21.3392H82.7442V13.5392C82.7442 11.9632 81.8092 10.7344 80.3668 10.7344H79.3517C77.5887 10.7344 76.3599 12.2303 76.3599 14.1536V21.3392H72.9141Z" fill="currentColor"/>
+<path d="M63.7164 21.5544C59.6561 21.5544 57.1719 18.4558 57.1719 14.6093C57.1719 10.736 59.7095 7.66406 63.7698 7.66406H64.7314C67.9636 7.66406 70.4746 9.85447 70.6883 13.1935H67.2958C67.1356 11.7778 66.1739 10.6291 64.7047 10.6291H63.7698C61.7397 10.6291 60.6445 12.4723 60.6445 14.6093C60.6445 16.7729 61.7397 18.5894 63.7164 18.5894H64.6513C66.1205 18.5894 67.0287 17.4942 67.3225 16.0784H70.7417C70.341 19.1771 68.0705 21.5544 64.6513 21.5544H63.7164Z" fill="currentColor"/>
+<path d="M49.2338 21.5544C46.4023 21.5544 43.8379 19.9517 43.7578 17.3339H47.177C47.2838 18.349 48.192 18.9634 49.2873 18.9634H50.4626C51.5578 18.9634 52.2523 18.4558 52.2523 17.601C52.2523 16.7729 51.6646 16.399 50.516 16.212L47.6845 15.6777C45.3873 15.2503 44.0249 13.8346 44.0249 11.7778C44.0249 9.29351 46.3756 7.66406 48.9934 7.66406H50.2489C52.8133 7.66406 55.2708 9.2668 55.3242 11.6976H52.0119C51.9051 10.8428 51.1571 10.2552 50.2222 10.2552H49.0468C48.1119 10.2552 47.4174 10.6825 47.4174 11.5106C47.4174 12.1784 47.9249 12.6058 49.0201 12.8195L51.9051 13.3538C54.3359 13.8079 55.6715 14.8229 55.6715 17.2805C55.6715 19.8181 53.3208 21.5544 50.516 21.5544H49.2338Z" fill="currentColor"/>
+<path d="M26.0574 1V0.9H25.9574H10.6587C5.26911 0.9 0.9 5.26911 0.9 10.6587C0.9 16.0482 5.26911 20.4174 10.6587 20.4174H25.9574H26.0574V20.3174V16.4242V16.3242H25.9574H10.6587C7.52968 16.3242 4.99312 13.7877 4.99312 10.6587C4.99312 7.52968 7.52968 4.99312 10.6587 4.99312H25.9574H26.0574V4.89312V1Z" fill="currentColor" stroke="black" stroke-width="0.2"/>
+<path d="M9.12866 8.59512H9.02866V8.69512V12.5882V12.6882H9.12866H24.4273C27.5563 12.6882 30.0929 15.2248 30.0929 18.3538C30.0929 21.4828 27.5563 24.0194 24.4273 24.0194H9.12866H9.02866V24.1194V28.0125V28.1125H9.12866H24.4273C29.8169 28.1125 34.186 23.7434 34.186 18.3538C34.186 12.9642 29.8169 8.59512 24.4273 8.59512H9.12866Z" fill="#00c9d5" stroke="black" stroke-width="0.2"/>
+</svg></span><span class="version-chip">v4.35.0</span></div><div class="top-meta"><span class="tm-eyebrow">Generated at</span><span><b>2026-12-04 21:34:57 UTC</b></span></div></header>
+<section class="hero-strip verdict-failed at-risk"><div class="hs-cell hs-verdict"><h1 class="hero-status-label">Failed</h1><div class="fail-mix-bar" role="img" aria-label="8 of 14 tested operations failed"><span class="seg-failed" style="flex: 8"></span><span class="seg-passed" style="flex: 6"></span></div><div class="hs-sub">8 of 14 tested operations failed</div><a class="hs-caveat" href="#w-authentication-failed">2 warnings affect results</a></div><div class="hs-cell hs-top-failures hs-second"><span class="m-label">Top failures</span><ul class="tf-list"><li><span class="tf-n">8</span><a class="tf-name" href="#kind=schema-valid-request-rejected" title="Schema-valid request rejected">Schema-valid request rejected</a></li><li><span class="tf-n">2</span><a class="tf-name" href="#kind=server-error" title="Server error">Server error</a></li><li><span class="tf-n">2</span><a class="tf-name" href="#kind=undocumented-status-code" title="Undocumented status code">Undocumented status code</a></li><li><span class="tf-n">1</span><a class="tf-name" href="#kind=schema-violating-request-accepted" title="Schema-violating request accepted">Schema-violating request accepted</a></li></ul></div><div class="hs-cell hs-metric"><span class="m-label">Cases run</span><span class="m-value">1,348</span><span class="m-sub">across 4 phases</span></div><div class="hs-cell hs-metric"><span class="m-label">Operations</span><span class="m-value">14</span><span class="m-sub">8 failed, 6 passed</span></div><div class="hs-cell hs-metric"><span class="m-label">Duration</span><span class="m-value">6m 1s</span></div></section>
+<section class="target-block"><span class="tk">Base URL</span><span class="tv"><span class="tv-text"><a href="http://api:8080">http://api:8080</a></span><button type="button" class="copy-btn" aria-label="Copy base URL">Copy</button></span><span class="tk">Spec</span><span class="tv"><span class="tv-text">/work/openapi-secure.json</span><button type="button" class="copy-btn" aria-label="Copy spec">Copy</button></span><span class="tk">Command</span><span class="tv"><span class="tv-text"><code><span class="arg">st</span> <span class="arg">--config-file</span> <span class="arg">/work/schemathesis.toml</span> <span class="arg">run</span> <span class="arg">/work/openapi-secure.json</span> <span class="arg">--url</span> <span class="arg">http://api:8080</span> <span class="arg">--checks</span> <span class="arg">all</span> <span class="arg">--seed</span> <span class="arg">763</span> <span class="arg">--generation-database</span> <span class="arg">none</span> <span class="arg">--report</span> <span class="arg">junit,har,vcr,json,html</span> <span class="arg">--report-dir</span> <span class="arg">/work/schemathesis-report</span> <span class="arg">--no-color</span> <span class="arg">--rate-limit</span> <span class="arg">4/s</span></code></span><button type="button" class="copy-btn" aria-label="Copy command">Copy</button></span><span class="tk">Seed</span><span class="tv"><span class="tv-text"><code>763</code></span><button type="button" class="copy-btn" aria-label="Copy seed">Copy</button></span><span class="tk">Phases</span><span class="tv"><span class="tv-text"><ol class="phases"><li class="phase phase-failed"><span class="ph-name">Examples</span><span class="ph-outcome">failed</span></li><li class="phase phase-failed"><span class="ph-name">Coverage</span><span class="ph-outcome">failed</span></li><li class="phase phase-failed"><span class="ph-name">Fuzzing</span><span class="ph-outcome">failed</span></li><li class="phase phase-failed"><span class="ph-name">Stateful</span><span class="ph-outcome">failed</span></li></ol></span></span><span class="tk">Checks</span><span class="tv"><span class="tv-text"><details class="fails checks"><summary><span class="checks-inline"><code>allow_header_conformance</code><code>content_type_conformance</code><code>ensure_resource_availability</code><code>ignored_auth</code><code>missing_required_header</code><span class="more"><span class="m-closed">+9 more</span><span class="m-open">less</span></span></span></summary><span class="checks-inline checks-rest"><code>negative_data_rejection</code><code>not_a_server_error</code><code>object_level_authorization</code><code>positive_data_acceptance</code><code>response_headers_conformance</code><code>response_schema_conformance</code><code>status_code_conformance</code><code>unsupported_method</code><code>use_after_free</code></span></details></span></span><span class="tk">Reports</span><span class="tv"><span class="tv-text"><a href="../junit-20261204T212856Z.xml" target="_blank" rel="noopener">JUnit</a>, <a href="../vcr-20261204T212856Z.yaml" target="_blank" rel="noopener">VCR</a>, <a href="../har-20261204T212856Z.json" target="_blank" rel="noopener">HAR</a>, <a href="../json-20261204T212856Z.json" target="_blank" rel="noopener">JSON</a></span></span></section>
+<section class="warnings" aria-labelledby="w-heading"><h2 class="w-heading" id="w-heading">Warnings</h2><ul class="w-list"><li class="warning"><details id="w-authentication-failed" open><summary><span class="dchev" aria-hidden="true"></span><span class="w-title">Authentication failed</span><span class="w-summary">1 operation returned only 401/403 responses</span></summary><div class="w-body"><div class="w-group"><h4 class="w-group-title">403 Forbidden (1 operation)</h4><ul class="w-items"><li><a class="w-op" href="#op-post-api-v1-assets-tickets"><span class="method post">POST</span><span class="path">/api/v1/assets/tickets</span></a></li></ul><p class="w-tip"><b>Tip:</b> Ensure valid authentication credentials are set via <code>--auth</code> or <code>-H</code></p></div></div></details></li><li class="warning"><details id="w-missing-test-data" open><summary><span class="dchev" aria-hidden="true"></span><span class="w-title">Missing test data</span><span class="w-summary">1 operation repeatedly returned 404 Not Found, preventing tests from reaching your API&#x27;s core logic</span></summary><div class="w-body"><div class="w-group"><ul class="w-items"><li><a class="w-op" href="#op-delete-api-v1-assets-tickets-ticketid"><span class="method delete">DELETE</span><span class="path">/api/v1/assets/tickets/{ticketId}</span></a></li></ul><p class="w-tip"><b>Tip:</b> Raise <code>phases.stateful.max-steps</code> or run longer so stateful testing reaches these operations</p></div></div></details></li></ul></section>
+<section class="timeline" aria-labelledby="tl-heading"><div class="tl-head"><h2 class="tl-heading" id="tl-heading">Timeline</h2></div><div class="tl-rows"><div class="tl-row tl-found"><div class="tl-label"><span class="tl-name">Failures found</span><span class="tl-sub">13 total</span></div><div class="tl-track"><svg class="tl-svg" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="tl-area" d="M0,100H3.2V92.9H11.3V85.8H17.7V78.8H46.9V71.7H96.9V57.5H371.6V43.4H423.5V36.3H476.2V29.2H503V22.2H523.7V15.1H581.9V8H1000V100Z"/><path class="tl-line" d="M0,100H3.2V92.9H11.3V85.8H17.7V78.8H46.9V71.7H96.9V57.5H371.6V43.4H423.5V36.3H476.2V29.2H503V22.2H523.7V15.1H581.9V8H1000"/></svg><div class="tl-quiet" style="left:58.19%"><span><span class="tl-q-long">No new failures for</span><span class="tl-q-short">Quiet</span> 2m 31s</span></div></div></div><div class="tl-row"><div class="tl-label"><span class="tl-lane-name">Examples</span><span class="tl-sub">11.6s, 3 found</span></div><div class="tl-track tl-lane"><span class="tl-span" style="left:0.01%;width:3.22%"></span><a class="tl-mark" href="#case-OI2W22" style="left:0.32%"><span class="tl-vh">1.1s: GET /api/v1/assets/allocations: Schema-valid request rejected</span></a><a class="tl-mark" href="#case-9IyCYY" style="left:1.13%"><span class="tl-count" aria-hidden="true">2</span><span class="tl-vh">4.1s: POST /api/v1/assets/{assetId}/return: Schema-valid request rejected<br>6.4s: PUT /api/v1/assets/{assetId}: Schema-valid request rejected</span></a></div></div><div class="tl-row"><div class="tl-label"><span class="tl-lane-name">Coverage</span><span class="tl-sub">2m 15s, 5 found</span></div><div class="tl-track tl-lane"><span class="tl-span" style="left:3.23%;width:37.42%"></span><a class="tl-mark" href="#case-B33LAF" style="left:4.69%"><span class="tl-vh">16.9s: POST /api/v1/assets: Schema-violating request accepted</span></a><a class="tl-mark" href="#case-NYGnKd" style="left:9.69%"><span class="tl-count" aria-hidden="true">2</span><span class="tl-vh">34.9s: GET /api/v1/assets: Server error<br>34.9s: GET /api/v1/assets: Undocumented status code</span></a><a class="tl-mark" href="#case-z7iNIs" style="left:37.16%"><span class="tl-count" aria-hidden="true">2</span><span class="tl-vh">2m 14s: GET /api/v1/assets/tickets: Server error<br>2m 14s: GET /api/v1/assets/tickets: Undocumented status code</span></a></div></div><div class="tl-row"><div class="tl-label"><span class="tl-lane-name">Fuzzing</span><span class="tl-sub">1m 35s, 5 found</span></div><div class="tl-track tl-lane"><span class="tl-span" style="left:40.65%;width:26.31%"></span><a class="tl-mark" href="#case-4GxZA5" style="left:42.35%"><span class="tl-vh">2m 33s: POST /api/v1/assets: Schema-valid request rejected</span></a><a class="tl-mark" href="#case-AMRZj9" style="left:47.62%"><span class="tl-vh">2m 52s: POST /api/v1/assets/tickets: Schema-valid request rejected</span></a><a class="tl-mark" href="#case-ODycdz" style="left:50.30%"><span class="tl-vh">3m 1s: POST /api/v1/assets/{assetId}/return: Schema-valid request rejected</span></a><a class="tl-mark" href="#case-jNwwuu" style="left:52.37%"><span class="tl-vh">3m 9s: PUT /api/v1/assets/tickets/{ticketId}: Schema-valid request rejected</span></a><a class="tl-mark" href="#case-EpzK62" style="left:58.19%"><span class="tl-vh">3m 30s: GET /api/v1/assets/tickets: Schema-valid request rejected</span></a></div></div><div class="tl-row"><div class="tl-label"><span class="tl-lane-name">Stateful</span><span class="tl-sub">1m 59s</span></div><div class="tl-track tl-lane"><span class="tl-span" style="left:66.96%;width:33.04%"></span></div></div><div class="tl-row tl-axis-row"><div class="tl-label"></div><div class="tl-axis"><span class="tl-tick" style="left:0.00%">0</span><span class="tl-tick" style="left:33.28%">2m</span><span class="tl-tick" style="left:66.56%">4m</span><span class="tl-tick tl-end">6m 1s</span></div></div></div></section>
+<section class="ops" id="operations"><div class="filter-bar js-only" id="filters" role="search" aria-label="Filter operations"><label class="fb-search"><span class="vh">Filter by method or path</span><input type="search" class="fb-input" id="fb-q" placeholder="Filter by path" autocomplete="off" spellcheck="false"><kbd class="fb-key" aria-hidden="true">/</kbd></label><label><span class="vh">Failure kind</span><select class="fb-select" id="fb-k"><option value="">All failure kinds</option><option value="0" data-slug="schema-valid-request-rejected">Schema-valid request rejected (8)</option><option value="1" data-slug="server-error">Server error (2)</option><option value="2" data-slug="undocumented-status-code">Undocumented status code (2)</option><option value="3" data-slug="schema-violating-request-accepted">Schema-violating request accepted (1)</option></select></label><div class="fb-set fb-methods" id="fb-m" role="group" aria-label="Method"><button type="button" class="fb-btn get" data-m="get" aria-pressed="false">GET</button><button type="button" class="fb-btn post" data-m="post" aria-pressed="false">POST</button><button type="button" class="fb-btn put" data-m="put" aria-pressed="false">PUT</button><button type="button" class="fb-btn delete" data-m="delete" aria-pressed="false">DELETE</button></div><p class="fb-status"><span class="fb-count" id="fb-count" role="status">14 operations</span><button type="button" class="fb-clear" id="fb-clear" hidden>Clear filters</button></p></div><table class="ops-table" aria-label="Operations"><thead><tr><th scope="col">Operation</th><th scope="col">Failures</th><th scope="col" class="numeric">Cases</th></tr></thead><tbody class="ops-group"><tr class="group-row group-failed"><th colspan="1" scope="rowgroup" id="group-failed"><span class="group-title">Failed</span><span class="group-count">8</span></th><td colspan="2" class="group-note">until first failure</td></tr><tr class="op-row row-failed has-details" id="op-get-api-v1-assets-tickets"><td class="op-cell"><label class="row-toggle"><input type="checkbox" class="row-open" aria-controls="op-get-api-v1-assets-tickets-details" aria-label="Details for GET /api/v1/assets/tickets"></label><span class="op"><span class="method get">GET</span><span class="path">/api<wbr>/v1<wbr>/assets<wbr>/tickets</span><a class="permalink" href="#op-get-api-v1-assets-tickets" aria-label="Copy link to GET /api/v1/assets/tickets">#</a></span></td><td class="failures-cell"><details class="fails"><summary><span class="failure-title">Server error</span><span class="more"><span class="m-closed">+2 more</span><span class="m-open">less</span></span></summary><ul class="more-list"><li>Schema-valid request rejected</li><li>Undocumented status code</li></ul></details></td><td class="numeric">161<span class="rchev" aria-hidden="true"></span></td></tr><tr class="detail-row detail-failed" id="op-get-api-v1-assets-tickets-details"><td colspan="3"><div class="case-list"><article class="case" id="case-z7iNIs" data-k="1 2"><div class="case-body"><div class="finding"><h4 class="finding-title">Server error<a class="fcode" href="https://schemathesis.readthedocs.io/en/stable/reference/failures/#st101" target="_blank" rel="noopener">ST101</a></h4></div><div class="finding"><h4 class="finding-title">Undocumented status code<a class="fcode" href="https://schemathesis.readthedocs.io/en/stable/reference/failures/#st103" target="_blank" rel="noopener">ST103</a></h4><pre class="msg">Received: 500
+Documented: 200, 400, 401, 403, 429</pre></div><section class="evidence"><div class="ev-head"><span class="ev-label">Response</span><span class="status s5xx"><span class="status-code">500</span> Internal Server Error</span></div><pre class="body">{&quot;type&quot;:&quot;https://tools.ietf.org/html/rfc9110#section-15.6.1&quot;,&quot;title&quot;:&quot;An error occurred while processing your request.&quot;,&quot;status&quot;:500,&quot;traceId&quot;:&quot;00-31d5d91904af1daf75eea86e7d368701-bb7a6d85038c2de0-00&quot;}</pre></section><section class="evidence"><div class="ev-head"><span class="ev-label">Reproduce</span></div><div class="repro"><pre class="cmd" tabindex="0">curl -X GET -H &#x27;Authorization: [Filtered]&#x27; &#x27;http://api:8080/api/v1/assets/tickets?status=pending%2Capproved&amp;assetCategory=Laptop&amp;courseId=10000000-0000-4000-8000-000000000001&amp;researchLabId=20000000-0000-4000-8000-000000000001&amp;projectId=30000000-0000-4000-8000-000000000001&amp;page=2147483646&amp;pageSize=20&#x27;</pre><button type="button" class="copy-btn" aria-label="Copy reproduction">Copy</button></div><p class="replay">or <code>st replay z7iNIs</code></p></section></div><div class="case-meta"><a class="case-id permalink-id" href="#case-z7iNIs" title="Link to this case">z7iNIs</a></div></article><article class="case" id="case-EpzK62" data-k="0"><div class="case-body"><div class="finding"><h4 class="finding-title">Schema-valid request rejected<a class="fcode" href="https://schemathesis.readthedocs.io/en/stable/reference/failures/#st202" target="_blank" rel="noopener">ST202</a></h4><pre class="msg">Valid data should have been accepted
+Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx</pre></div><section class="evidence"><div class="ev-head"><span class="ev-label">Response</span><span class="status s4xx"><span class="status-code">400</span> Bad Request</span></div><pre class="body">{&quot;type&quot;:&quot;https://tools.ietf.org/html/rfc9110#section-15.5.1&quot;,&quot;title&quot;:&quot;One or more validation errors occurred.&quot;,&quot;status&quot;:400,&quot;errors&quot;:{&quot;status&quot;:[&quot;Must be one of: pending, approved, rejected, allocated, closed.&quot;]},&quot;traceId&quot;:&quot;00-3929bc5a764ceacb7ba46e8567e51bb4-98ac9f99304daa6e-00&quot;}</pre></section><section class="evidence"><div class="ev-head"><span class="ev-label">Reproduce</span></div><div class="repro"><pre class="cmd" tabindex="0">curl -X GET -H &#x27;Authorization: [Filtered]&#x27; &#x27;http://api:8080/api/v1/assets/tickets?courseId=10000000-0000-4000-8000-000000000001&amp;status=%C2%94&amp;assetCategory=Laptop&amp;researchLabId=20000000-0000-4000-8000-000000000001&amp;projectId=30000000-0000-4000-8000-000000000001&#x27;</pre><button type="button" class="copy-btn" aria-label="Copy reproduction">Copy</button></div><p class="replay">or <code>st replay EpzK62</code></p></section></div><div class="case-meta"><a class="case-id permalink-id" href="#case-EpzK62" title="Link to this case">EpzK62</a></div></article></div></td></tr><tr class="op-row row-failed has-details" id="op-get-api-v1-assets"><td class="op-cell"><label class="row-toggle"><input type="checkbox" class="row-open" aria-controls="op-get-api-v1-assets-details" aria-label="Details for GET /api/v1/assets"></label><span class="op"><span class="method get">GET</span><span class="path">/api<wbr>/v1<wbr>/assets</span><a class="permalink" href="#op-get-api-v1-assets" aria-label="Copy link to GET /api/v1/assets">#</a></span></td><td class="failures-cell"><details class="fails"><summary><span class="failure-title">Server error</span><span class="more"><span class="m-closed">+1 more</span><span class="m-open">less</span></span></summary><ul class="more-list"><li>Undocumented status code</li></ul></details></td><td class="numeric">164<span class="rchev" aria-hidden="true"></span></td></tr><tr class="detail-row detail-failed" id="op-get-api-v1-assets-details"><td colspan="3"><div class="case-list"><article class="case" id="case-NYGnKd" data-k="1 2"><div class="case-body"><div class="finding"><h4 class="finding-title">Server error<a class="fcode" href="https://schemathesis.readthedocs.io/en/stable/reference/failures/#st101" target="_blank" rel="noopener">ST101</a></h4></div><div class="finding"><h4 class="finding-title">Undocumented status code<a class="fcode" href="https://schemathesis.readthedocs.io/en/stable/reference/failures/#st103" target="_blank" rel="noopener">ST103</a></h4><pre class="msg">Received: 500
+Documented: 200, 400, 401, 429</pre></div><section class="evidence"><div class="ev-head"><span class="ev-label">Response</span><span class="status s5xx"><span class="status-code">500</span> Internal Server Error</span></div><pre class="body">{&quot;type&quot;:&quot;https://tools.ietf.org/html/rfc9110#section-15.6.1&quot;,&quot;title&quot;:&quot;An error occurred while processing your request.&quot;,&quot;status&quot;:500,&quot;traceId&quot;:&quot;00-edee1ca2f54c707c642f1e440a8ea6aa-3093a825b12f0807-00&quot;}</pre></section><section class="evidence"><div class="ev-head"><span class="ev-label">Reproduce</span></div><div class="repro"><pre class="cmd" tabindex="0">curl -X GET -H &#x27;Authorization: [Filtered]&#x27; &#x27;http://api:8080/api/v1/assets?category=Laptop&amp;departmentProgram=Computer+Science&amp;availability=available&amp;type=physical&amp;search=laptop&amp;page=2147483646&amp;pageSize=20&#x27;</pre><button type="button" class="copy-btn" aria-label="Copy reproduction">Copy</button></div><p class="replay">or <code>st replay NYGnKd</code></p></section></div><div class="case-meta"><a class="case-id permalink-id" href="#case-NYGnKd" title="Link to this case">NYGnKd</a></div></article></div></td></tr><tr class="op-row row-failed has-details" id="op-post-api-v1-assets"><td class="op-cell"><label class="row-toggle"><input type="checkbox" class="row-open" aria-controls="op-post-api-v1-assets-details" aria-label="Details for POST /api/v1/assets"></label><span class="op"><span class="method post">POST</span><span class="path">/api<wbr>/v1<wbr>/assets</span><a class="permalink" href="#op-post-api-v1-assets" aria-label="Copy link to POST /api/v1/assets">#</a></span></td><td class="failures-cell"><details class="fails"><summary><span class="failure-title">Schema-valid request rejected</span><span class="more"><span class="m-closed">+1 more</span><span class="m-open">less</span></span></summary><ul class="more-list"><li>Schema-violating request accepted</li></ul></details></td><td class="numeric">84<span class="rchev" aria-hidden="true"></span></td></tr><tr class="detail-row detail-failed" id="op-post-api-v1-assets-details"><td colspan="3"><div class="case-list"><article class="case" id="case-B33LAF" data-k="3"><div class="case-body"><div class="finding"><h4 class="finding-title">Schema-violating request accepted<a class="fcode" href="https://schemathesis.readthedocs.io/en/stable/reference/failures/#st201" target="_blank" rel="noopener">ST201</a></h4><pre class="msg">Invalid data should have been rejected
+Expected: 400, 401, 403, 404, 405, 406, 409, 415, 422, 428, 429, 5xx
+Invalid component: in body - balance: Incorrect type</pre></div><section class="evidence"><div class="ev-head"><span class="ev-label">Response</span><span class="status s2xx"><span class="status-code">201</span> Created</span></div><pre class="body">{&quot;id&quot;:&quot;39301d74-e55c-4446-94b9-c7ff153c6e10&quot;,&quot;name&quot;:&quot;Arduino Uno kit&quot;,&quot;type&quot;:&quot;physical&quot;,&quot;category&quot;:&quot;IoT node&quot;,&quot;departmentProgram&quot;:&quot;Electrical Engineering&quot;,&quot;totalStock&quot;:8,&quot;remainingStock&quot;:8,&quot;defaultLoanDays&quot;:14,&quot;availability&quot;:{&quot;isAvailable&quot;:true,&quot;available&quot;:8,&quot;reserved&quot;:0,&quot;checkedout&quot;:0,&quot;overdue&quot;:0},&quot;createdAt&quot;:&quot;2026-12-04T21:29:14.0424103+00:00&quot;,&quot;updatedAt&quot;:&quot;2026-12-04T21:29:14.0424103+00:00&quot;}</pre></section><section class="evidence"><div class="ev-head"><span class="ev-label">Reproduce</span></div><div class="repro"><pre class="cmd" tabindex="0">curl -X POST -H &#x27;Authorization: [Filtered]&#x27; -H &#x27;Content-Type: application/json&#x27; -d &#x27;{&quot;name&quot;: &quot;Arduino Uno kit&quot;, &quot;type&quot;: &quot;physical&quot;, &quot;category&quot;: &quot;IoT node&quot;, &quot;departmentProgram&quot;: &quot;Electrical Engineering&quot;, &quot;units&quot;: 8, &quot;defaultLoanDays&quot;: 14, &quot;balance&quot;: null}&#x27; http://api:8080/api/v1/assets</pre><button type="button" class="copy-btn" aria-label="Copy reproduction">Copy</button></div><p class="replay">or <code>st replay B33LAF</code></p></section></div><div class="case-meta"><a class="case-id permalink-id" href="#case-B33LAF" title="Link to this case">B33LAF</a></div></article><article class="case" id="case-4GxZA5" data-k="0"><div class="case-body"><div class="finding"><h4 class="finding-title">Schema-valid request rejected<a class="fcode" href="https://schemathesis.readthedocs.io/en/stable/reference/failures/#st202" target="_blank" rel="noopener">ST202</a></h4><pre class="msg">Valid data should have been accepted
+Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx</pre></div><section class="evidence"><div class="ev-head"><span class="ev-label">Response</span><span class="status s4xx"><span class="status-code">400</span> Bad Request</span></div><pre class="body">{&quot;type&quot;:&quot;https://tools.ietf.org/html/rfc9110#section-15.5.1&quot;,&quot;title&quot;:&quot;One or more validation errors occurred.&quot;,&quot;status&quot;:400,&quot;errors&quot;:{&quot;name&quot;:[&quot;Required.&quot;],&quot;licenseKeys&quot;:[&quot;License assets need at least one key.&quot;]},&quot;traceId&quot;:&quot;00-f800abcda631541a9f585abbbf84d724-8504adcb0b283e4d-00&quot;}</pre></section><section class="evidence"><div class="ev-head"><span class="ev-label">Reproduce</span></div><div class="repro"><pre class="cmd" tabindex="0">curl -X POST -H &#x27;Authorization: [Filtered]&#x27; -H &#x27;Content-Type: application/json&#x27; -d &#x27;{&quot;category&quot;: &quot;Cloud credits&quot;, &quot;departmentProgram&quot;: &quot;Computer Science&quot;, &quot;name&quot;: &quot;&quot;, &quot;type&quot;: &quot;license&quot;}&#x27; http://api:8080/api/v1/assets</pre><button type="button" class="copy-btn" aria-label="Copy reproduction">Copy</button></div><p class="replay">or <code>st replay 4GxZA5</code></p></section></div><div class="case-meta"><a class="case-id permalink-id" href="#case-4GxZA5" title="Link to this case">4GxZA5</a></div></article></div></td></tr><tr class="op-row row-failed has-details" id="op-get-api-v1-assets-allocations"><td class="op-cell"><label class="row-toggle"><input type="checkbox" class="row-open" aria-controls="op-get-api-v1-assets-allocations-details" aria-label="Details for GET /api/v1/assets/allocations"></label><span class="op"><span class="method get">GET</span><span class="path">/api<wbr>/v1<wbr>/assets<wbr>/allocations</span><a class="permalink" href="#op-get-api-v1-assets-allocations" aria-label="Copy link to GET /api/v1/assets/allocations">#</a></span></td><td class="failures-cell"><span class="failure-title">Schema-valid request rejected</span></td><td class="numeric">56<span class="rchev" aria-hidden="true"></span></td></tr><tr class="detail-row detail-failed" id="op-get-api-v1-assets-allocations-details"><td colspan="3"><div class="case-list"><article class="case" id="case-OI2W22" data-k="0"><div class="case-body"><div class="finding"><h4 class="finding-title">Schema-valid request rejected<a class="fcode" href="https://schemathesis.readthedocs.io/en/stable/reference/failures/#st202" target="_blank" rel="noopener">ST202</a></h4><pre class="msg">Valid data should have been accepted
+Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx</pre></div><section class="evidence"><div class="ev-head"><span class="ev-label">Response</span><span class="status s4xx"><span class="status-code">400</span> Bad Request</span></div><pre class="body">{&quot;type&quot;:&quot;https://tools.ietf.org/html/rfc9110#section-15.5.1&quot;,&quot;title&quot;:&quot;One or more validation errors occurred.&quot;,&quot;status&quot;:400,&quot;errors&quot;:{&quot;courseId&quot;:[&quot;Give exactly one of courseId or researchLabId.&quot;]},&quot;traceId&quot;:&quot;00-d88889d48d71cca2fed22348b4b18cb6-21268f5a366b0c03-00&quot;}</pre></section><section class="evidence"><div class="ev-head"><span class="ev-label">Reproduce</span></div><div class="repro"><pre class="cmd" tabindex="0">curl -X GET -H &#x27;Authorization: [Filtered]&#x27; &#x27;http://api:8080/api/v1/assets/allocations?courseId=10000000-0000-4000-8000-000000000001&amp;researchLabId=20000000-0000-4000-8000-000000000002&#x27;</pre><button type="button" class="copy-btn" aria-label="Copy reproduction">Copy</button></div><p class="replay">or <code>st replay OI2W22</code></p></section></div><div class="case-meta"><a class="case-id permalink-id" href="#case-OI2W22" title="Link to this case">OI2W22</a></div></article></div></td></tr><tr class="op-row row-failed has-details" id="op-post-api-v1-assets-tickets"><td class="op-cell"><label class="row-toggle"><input type="checkbox" class="row-open" aria-controls="op-post-api-v1-assets-tickets-details" aria-label="Details for POST /api/v1/assets/tickets"></label><span class="op"><span class="method post">POST</span><span class="path">/api<wbr>/v1<wbr>/assets<wbr>/tickets</span><a class="permalink" href="#op-post-api-v1-assets-tickets" aria-label="Copy link to POST /api/v1/assets/tickets">#</a><a class="row-warn" href="#w-authentication-failed" aria-label="Warning: Authentication failed">Authentication failed</a></span></td><td class="failures-cell"><span class="failure-title">Schema-valid request rejected</span></td><td class="numeric">207<span class="rchev" aria-hidden="true"></span></td></tr><tr class="detail-row detail-failed" id="op-post-api-v1-assets-tickets-details"><td colspan="3"><div class="case-list"><article class="case" id="case-AMRZj9" data-k="0"><div class="case-body"><div class="finding"><h4 class="finding-title">Schema-valid request rejected<a class="fcode" href="https://schemathesis.readthedocs.io/en/stable/reference/failures/#st202" target="_blank" rel="noopener">ST202</a></h4><pre class="msg">Valid data should have been accepted
+Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx</pre></div><section class="evidence"><div class="ev-head"><span class="ev-label">Response</span><span class="status s4xx"><span class="status-code">400</span> Bad Request</span></div><pre class="body">{&quot;type&quot;:&quot;https://tools.ietf.org/html/rfc9110#section-15.5.1&quot;,&quot;title&quot;:&quot;Bad Request&quot;,&quot;status&quot;:400,&quot;traceId&quot;:&quot;00-27526bc0e1b72780a1f1570750b460c3-82611d3ea5cb7a7a-00&quot;}</pre></section><section class="evidence"><div class="ev-head"><span class="ev-label">Reproduce</span></div><div class="repro"><pre class="cmd" tabindex="0">curl -X POST -H &#x27;Authorization: [Filtered]&#x27; -H &#x27;Content-Type: application/json&#x27; -d &#x27;{&quot;items&quot;: [{&quot;&quot;: null, &quot;assetId&quot;: &quot;40000000-0000-4000-8000-000000000006&quot;, &quot;amount&quot;: -2.8278443514042373e+202, &quot;loanDays&quot;: 141}], &quot;courseId&quot;: &quot;10000000-0000-4000-8000-000000000001&quot;, &quot;notes&quot;: &quot;Laptops for the dashboard sprint.&quot;, &quot;projectId&quot;: &quot;30000000-0000-4000-8000-000000000001&quot;}&#x27; http://api:8080/api/v1/assets/tickets</pre><button type="button" class="copy-btn" aria-label="Copy reproduction">Copy</button></div><p class="replay">or <code>st replay AMRZj9</code></p></section></div><div class="case-meta"><a class="case-id permalink-id" href="#case-AMRZj9" title="Link to this case">AMRZj9</a></div></article></div></td></tr><tr class="op-row row-failed has-details" id="op-put-api-v1-assets-tickets-ticketid"><td class="op-cell"><label class="row-toggle"><input type="checkbox" class="row-open" aria-controls="op-put-api-v1-assets-tickets-ticketid-details" aria-label="Details for PUT /api/v1/assets/tickets/{ticketId}"></label><span class="op"><span class="method put">PUT</span><span class="path">/api<wbr>/v1<wbr>/assets<wbr>/tickets<wbr>/{ticketId}</span><a class="permalink" href="#op-put-api-v1-assets-tickets-ticketid" aria-label="Copy link to PUT /api/v1/assets/tickets/{ticketId}">#</a></span></td><td class="failures-cell"><span class="failure-title">Schema-valid request rejected</span></td><td class="numeric">190<span class="rchev" aria-hidden="true"></span></td></tr><tr class="detail-row detail-failed" id="op-put-api-v1-assets-tickets-ticketid-details"><td colspan="3"><div class="case-list"><article class="case" id="case-jNwwuu" data-k="0"><div class="case-body"><div class="finding"><h4 class="finding-title">Schema-valid request rejected<a class="fcode" href="https://schemathesis.readthedocs.io/en/stable/reference/failures/#st202" target="_blank" rel="noopener">ST202</a></h4><pre class="msg">Valid data should have been accepted
+Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx</pre></div><section class="evidence"><div class="ev-head"><span class="ev-label">Response</span><span class="status s4xx"><span class="status-code">400</span> Bad Request</span></div><pre class="body">{&quot;type&quot;:&quot;https://tools.ietf.org/html/rfc9110#section-15.5.1&quot;,&quot;title&quot;:&quot;One or more validation errors occurred.&quot;,&quot;status&quot;:400,&quot;errors&quot;:{&quot;reason&quot;:[&quot;Control characters are not allowed.&quot;]},&quot;traceId&quot;:&quot;00-f312ee39571bb01fb4590e36deefcaf7-ab6347586755519b-00&quot;}</pre></section><section class="evidence"><div class="ev-head"><span class="ev-label">Reproduce</span></div><div class="repro"><pre class="cmd" tabindex="0">curl -X PUT -H &#x27;Authorization: [Filtered]&#x27; -H &#x27;Content-Type: application/json&#x27; -d &#x27;{&quot;status&quot;: &quot;closed&quot;, &quot;reason&quot;: &quot;\u008a&quot;}&#x27; http://api:8080/api/v1/assets/tickets/40000000-0000-4000-8000-000000000006</pre><button type="button" class="copy-btn" aria-label="Copy reproduction">Copy</button></div><p class="replay">or <code>st replay jNwwuu</code></p></section></div><div class="case-meta"><a class="case-id permalink-id" href="#case-jNwwuu" title="Link to this case">jNwwuu</a></div></article></div></td></tr><tr class="op-row row-failed has-details" id="op-put-api-v1-assets-assetid"><td class="op-cell"><label class="row-toggle"><input type="checkbox" class="row-open" aria-controls="op-put-api-v1-assets-assetid-details" aria-label="Details for PUT /api/v1/assets/{assetId}"></label><span class="op"><span class="method put">PUT</span><span class="path">/api<wbr>/v1<wbr>/assets<wbr>/{assetId}</span><a class="permalink" href="#op-put-api-v1-assets-assetid" aria-label="Copy link to PUT /api/v1/assets/{assetId}">#</a></span></td><td class="failures-cell"><span class="failure-title">Schema-valid request rejected</span></td><td class="numeric">62<span class="rchev" aria-hidden="true"></span></td></tr><tr class="detail-row detail-failed" id="op-put-api-v1-assets-assetid-details"><td colspan="3"><div class="case-list"><article class="case" id="case-3b9CDi" data-k="0"><div class="case-body"><div class="finding"><h4 class="finding-title">Schema-valid request rejected<a class="fcode" href="https://schemathesis.readthedocs.io/en/stable/reference/failures/#st202" target="_blank" rel="noopener">ST202</a></h4><pre class="msg">Valid data should have been accepted
+Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx</pre></div><section class="evidence"><div class="ev-head"><span class="ev-label">Response</span><span class="status s4xx"><span class="status-code">400</span> Bad Request</span></div><pre class="body">{&quot;type&quot;:&quot;https://tools.ietf.org/html/rfc9110#section-15.5.1&quot;,&quot;title&quot;:&quot;One or more validation errors occurred.&quot;,&quot;status&quot;:400,&quot;errors&quot;:{&quot;balance&quot;:[&quot;Required.&quot;],&quot;units&quot;:[&quot;Does not apply to voucher assets.&quot;],&quot;defaultLoanDays&quot;:[&quot;Does not apply to voucher assets.&quot;]},&quot;traceId&quot;:&quot;00-bc79dc252968098c0817a0ee69d4fa6d-0e3dcf6e0204b819-00&quot;}</pre></section><section class="evidence"><div class="ev-head"><span class="ev-label">Reproduce</span></div><div class="repro"><pre class="cmd" tabindex="0">curl -X PUT -H &#x27;X-User-Id: [Filtered]&#x27; -H &#x27;Authorization: [Filtered]&#x27; -H &#x27;Content-Type: application/json&#x27; -d &#x27;{&quot;name&quot;: &quot;GPU credit pool&quot;, &quot;type&quot;: &quot;voucher&quot;, &quot;category&quot;: &quot;Cloud credits&quot;, &quot;departmentProgram&quot;: &quot;Computer Science&quot;, &quot;units&quot;: 12, &quot;defaultLoanDays&quot;: 14}&#x27; http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000002</pre><button type="button" class="copy-btn" aria-label="Copy reproduction">Copy</button></div><p class="replay">or <code>st replay 3b9CDi</code></p></section></div><div class="case-meta"><a class="case-id permalink-id" href="#case-3b9CDi" title="Link to this case">3b9CDi</a></div></article></div></td></tr><tr class="op-row row-failed has-details" id="op-post-api-v1-assets-assetid-return"><td class="op-cell"><label class="row-toggle"><input type="checkbox" class="row-open" aria-controls="op-post-api-v1-assets-assetid-return-details" aria-label="Details for POST /api/v1/assets/{assetId}/return"></label><span class="op"><span class="method post">POST</span><span class="path">/api<wbr>/v1<wbr>/assets<wbr>/{assetId}<wbr>/return</span><a class="permalink" href="#op-post-api-v1-assets-assetid-return" aria-label="Copy link to POST /api/v1/assets/{assetId}/return">#</a></span></td><td class="failures-cell"><span class="failure-title">Schema-valid request rejected</span></td><td class="numeric">90<span class="rchev" aria-hidden="true"></span></td></tr><tr class="detail-row detail-failed" id="op-post-api-v1-assets-assetid-return-details"><td colspan="3"><div class="case-list"><article class="case" id="case-9IyCYY" data-k="0"><div class="case-body"><div class="finding"><h4 class="finding-title">Schema-valid request rejected<a class="fcode" href="https://schemathesis.readthedocs.io/en/stable/reference/failures/#st202" target="_blank" rel="noopener">ST202</a></h4><pre class="msg">Valid data should have been accepted
+Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx</pre></div><section class="evidence"><div class="ev-head"><span class="ev-label">Response</span><span class="status s4xx"><span class="status-code">400</span> Bad Request</span></div><pre class="body">{&quot;type&quot;:&quot;https://tools.ietf.org/html/rfc9110#section-15.5.1&quot;,&quot;title&quot;:&quot;One or more validation errors occurred.&quot;,&quot;status&quot;:400,&quot;errors&quot;:{&quot;token&quot;:[&quot;Required.&quot;],&quot;checkInCode&quot;:[&quot;Required.&quot;]},&quot;traceId&quot;:&quot;00-238d054bf8461700fcf73ccc8caf8116-745b808f33124db7-00&quot;}</pre></section><section class="evidence"><div class="ev-head"><span class="ev-label">Reproduce</span></div><div class="repro"><pre class="cmd" tabindex="0">curl -X POST -H &#x27;Authorization: [Filtered]&#x27; -H &#x27;Content-Type: application/json&#x27; -d &#x27;{&quot;token&quot;: &quot;[Filtered]&quot;}&#x27; http://api:8080/api/v1/assets/3ac3d64d-b83c-4e08-b4a5-61234c80fff8/return</pre><button type="button" class="copy-btn" aria-label="Copy reproduction">Copy</button></div><p class="replay">or <code>st replay 9IyCYY</code></p></section></div><div class="case-meta"><a class="case-id permalink-id" href="#case-9IyCYY" title="Link to this case">9IyCYY</a></div></article><article class="case" id="case-ODycdz" data-k="0"><div class="case-body"><div class="finding"><h4 class="finding-title">Schema-valid request rejected<a class="fcode" href="https://schemathesis.readthedocs.io/en/stable/reference/failures/#st202" target="_blank" rel="noopener">ST202</a></h4><pre class="msg">Valid data should have been accepted
+Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+Hint: The request body contains 5 additional properties not defined in the schema (``, `5Ú񕞵:BÖ`, `6.U]` and 2 more). The server appears to reject properties the schema allows. Declare `additionalProperties: false` if extras are not accepted, or make the server ignore unknown fields.</pre></div><section class="evidence"><div class="ev-head"><span class="ev-label">Response</span><span class="status s4xx"><span class="status-code">422</span> Unprocessable Content</span></div><pre class="body">{&quot;type&quot;:&quot;https://tools.ietf.org/html/rfc4918#section-11.2&quot;,&quot;title&quot;:&quot;Check-in code does not match this device.&quot;,&quot;status&quot;:422,&quot;detail&quot;:&quot;Read the check-in code from the device&#x27;s label; the device stays checked out.&quot;,&quot;traceId&quot;:&quot;00-8ebc32b20848ecaf12af0e304c426da1-5cd172ddc4eb36d2-00&quot;}</pre></section><section class="evidence"><div class="ev-head"><span class="ev-label">Reproduce</span></div><div class="repro"><pre class="cmd" tabindex="0">curl -X POST -H &#x27;Authorization: [Filtered]&#x27; -H &#x27;Content-Type: application/json&#x27; -d &#x27;{&quot;&quot;: [[-1.5638784656282287e+284, null, 524289], [{}]], &quot;\u00e3&quot;: 5.255450670879659e+16, &quot;\u00af&quot;: {&quot;+[\udb6c\udf05\u0092xj\u0013\u0012&quot;: [&quot;:&quot;, -5796459978, null], &quot;b&quot;: -5.8887115236971575e+203}, &quot;5\u00da\ud915\udfb5\u007f:B\u00d6&quot;: false, &quot;6.U]&quot;: {&quot;&quot;: false, &quot;j\u00efW\u00d4\u0017\u00fa\u0006&quot;: &quot;\u00ce\udbd4\udc10\u00de\u00fd\u00ce\uda05\ude082\u00f9%\u00de\u0004Ou&quot;, &quot;\u00a5MP&quot;: null}, &quot;token&quot;: &quot;[Filtered]&quot;, &quot;checkInCode&quot;: &quot;h&quot;}&#x27; http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000002/return</pre><button type="button" class="copy-btn" aria-label="Copy reproduction">Copy</button></div><p class="replay">or <code>st replay ODycdz</code></p></section></div><div class="case-meta"><a class="case-id permalink-id" href="#case-ODycdz" title="Link to this case">ODycdz</a></div></article></div></td></tr></tbody><tbody class="ops-group"><tr class="group-row group-passed"><th colspan="3" scope="rowgroup" id="group-passed"><span class="group-title">Passed</span><span class="group-count">6</span></th></tr><tr class="op-row row-passed" id="op-delete-api-v1-assets-tickets-ticketid"><td class="op-cell"><span class="op"><span class="method delete">DELETE</span><span class="path">/api<wbr>/v1<wbr>/assets<wbr>/tickets<wbr>/{ticketId}</span><a class="permalink" href="#op-delete-api-v1-assets-tickets-ticketid" aria-label="Copy link to DELETE /api/v1/assets/tickets/{ticketId}">#</a><a class="row-warn" href="#w-missing-test-data" aria-label="Warning: Missing test data">Missing test data</a></span></td><td class="failures-cell"></td><td class="numeric">46</td></tr><tr class="op-row row-passed" id="op-get-api-v1-assets-tickets-ticketid"><td class="op-cell"><span class="op"><span class="method get">GET</span><span class="path">/api<wbr>/v1<wbr>/assets<wbr>/tickets<wbr>/{ticketId}</span><a class="permalink" href="#op-get-api-v1-assets-tickets-ticketid" aria-label="Copy link to GET /api/v1/assets/tickets/{ticketId}">#</a></span></td><td class="failures-cell"></td><td class="numeric">45</td></tr><tr class="op-row row-passed" id="op-post-api-v1-assets-tickets-ticketid-allocate"><td class="op-cell"><span class="op"><span class="method post">POST</span><span class="path">/api<wbr>/v1<wbr>/assets<wbr>/tickets<wbr>/{ticketId}<wbr>/allocate</span><a class="permalink" href="#op-post-api-v1-assets-tickets-ticketid-allocate" aria-label="Copy link to POST /api/v1/assets/tickets/{ticketId}/allocate">#</a></span></td><td class="failures-cell"></td><td class="numeric">85</td></tr><tr class="op-row row-passed" id="op-delete-api-v1-assets-assetid"><td class="op-cell"><span class="op"><span class="method delete">DELETE</span><span class="path">/api<wbr>/v1<wbr>/assets<wbr>/{assetId}</span><a class="permalink" href="#op-delete-api-v1-assets-assetid" aria-label="Copy link to DELETE /api/v1/assets/{assetId}">#</a></span></td><td class="failures-cell"></td><td class="numeric">68</td></tr><tr class="op-row row-passed" id="op-get-api-v1-assets-assetid"><td class="op-cell"><span class="op"><span class="method get">GET</span><span class="path">/api<wbr>/v1<wbr>/assets<wbr>/{assetId}</span><a class="permalink" href="#op-get-api-v1-assets-assetid" aria-label="Copy link to GET /api/v1/assets/{assetId}">#</a></span></td><td class="failures-cell"></td><td class="numeric">78</td></tr><tr class="op-row row-passed" id="op-get-api-v1-health"><td class="op-cell"><span class="op"><span class="method get">GET</span><span class="path">/api<wbr>/v1<wbr>/health</span><a class="permalink" href="#op-get-api-v1-health" aria-label="Copy link to GET /api/v1/health">#</a></span></td><td class="failures-cell"></td><td class="numeric">12</td></tr></tbody><tbody class="fb-empty js-only" id="fb-empty" hidden><tr><td colspan="3">No operations match these filters. <button type="button">Clear filters</button></td></tr></tbody></table></section>
+  </main>
+  <div id="nav-live" class="vh" role="status" aria-live="polite"></div>
+<script>(function(){function copy(t,done){function legacy(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,legacy)}else{legacy()}}document.querySelectorAll('.copy-btn').forEach(function(b){b.addEventListener('click',function(){var r=b.closest('.repro'),t;if(r){t=[].map.call(r.querySelectorAll('.cmd'),function(c){return c.textContent}).join('\n');var p=r.parentNode.querySelector('.replay code');if(p)t+='\n\n'+p.textContent}else{t=b.previousElementSibling.textContent}copy(t,function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1200)})})});var live=document.getElementById('nav-live');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.permalink,a.permalink-id');if(!a)return;copy(location.href.split('#')[0]+a.getAttribute('href'),function(){a.classList.add('copied');live.textContent='';setTimeout(function(){live.textContent='Link copied'},30);setTimeout(function(){a.classList.remove('copied')},1600)})})})()</script><script>(() => {
+  const all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const byId = (id) => document.getElementById(id);
+  const methodOf = (el) => {
+    const method = el.querySelector('.method');
+    return method ? method.textContent.toLowerCase() : '';
+  };
+  const label = (el) => {
+    const method = el.querySelector('.method');
+    const path = el.querySelector('.path');
+    return ((method ? `${method.textContent} ` : '') + (path ? path.textContent : '')).toLowerCase();
+  };
+
+  const bar = byId('filters');
+  const TEXT_ENTRY = 'textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset])';
+  const slugToKind = new Map();
+  const kindToSlug = new Map();
+  let f;
+  let rows = [];
+  let groups = [];
+  let total = 0;
+  let timer;
+  let query, kindSelect, methodSet, countEl, clearButton, empty;
+  const reset = () => { f = {q: '', k: '', m: []}; };
+  reset();
+  const active = () => Boolean(f.q || f.m.length || f.k);
+  const pathMatches = (method, text) => (!f.m.length || f.m.includes(method)) && (!f.q || text.includes(f.q));
+  const caseMatches = (c) => (!f.k || c.k.includes(f.k)) && (c.t === null || pathMatches(c.m, c.t));
+
+  const paint = () => {
+    const on = active();
+    let shown = 0;
+    let other = 0;
+    for (const g of groups) g.n = 0;
+    for (const r of rows) {
+      let ok = r.runLevel || pathMatches(r.m, r.t);
+      let visible = 0;
+      let hidden = 0;
+      for (const c of r.cases) {
+        const show = ok && (!on || caseMatches(c));
+        c.el.hidden = !show;
+        if (show) visible++; else hidden++;
+      }
+      ok = ok && (r.cases.length ? visible > 0 : !f.k);
+      r.el.hidden = !ok;
+      if (r.detail) r.detail.hidden = !ok;
+      if (r.detail && (hidden || r.note)) {
+        if (!r.note) {
+          r.note = document.createElement('p');
+          r.note.className = 'filtered-note';
+          r.detail.firstElementChild.prepend(r.note);
+        }
+        r.note.hidden = !(ok && hidden);
+        r.note.textContent = `${hidden} ${hidden === 1 ? 'case' : 'cases'} hidden by filters`;
+      }
+      if (!ok) continue;
+      if (r.runLevel) other++;
+      else {
+        shown++;
+        if (r.group) r.group.n++;
+      }
+    }
+    for (const g of groups) {
+      g.count.textContent = on ? `${g.n} of ${g.total}` : g.total;
+      g.el.hidden = on && !g.n;
+    }
+    if (on) {
+      const strong = document.createElement('b');
+      strong.textContent = shown;
+      countEl.replaceChildren(strong, ` of ${total} operations`);
+    } else {
+      countEl.textContent = `${total} operations`;
+    }
+    clearButton.hidden = !on;
+    empty.hidden = !on || shown + other > 0;
+    if (document.activeElement !== query) query.value = f.q;
+    if (kindSelect) kindSelect.value = f.k;
+    if (methodSet) {
+      for (const b of all('[data-m]', methodSet)) b.setAttribute('aria-pressed', String(f.m.includes(b.dataset.m)));
+    }
+  };
+
+  const writeHash = () => {
+    const params = new URLSearchParams();
+    if (f.q) params.set('q', f.q);
+    if (f.k) params.set('kind', kindToSlug.get(f.k));
+    if (f.m.length) params.set('method', f.m.join(','));
+    const hash = params.toString().replace(/%2C/g, ',');
+    try {
+      history.replaceState(null, '', hash ? `#${hash}` : location.pathname + location.search);
+    } catch {}
+  };
+  const update = () => { paint(); writeHash(); };
+  const scrollBelowBar = (el) => {
+    const offset = bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight + 8 : 8;
+    requestAnimationFrame(() => window.scrollTo(0, el.getBoundingClientRect().top + window.pageYOffset - offset));
+  };
+
+  const openTo = (id) => {
+    if (bar) { clearTimeout(timer); query.value = f.q; }
+    const el = byId(id);
+    if (!el) return;
+    if (bar && active() && el.closest('[hidden]')) { reset(); paint(); query.value = f.q; }
+    const group = el.closest('tbody');
+    const toggle = group && group.querySelector('.group-toggle input');
+    if (toggle) toggle.checked = true;
+    const detail = el.closest('.detail-row');
+    const row = detail ? detail.previousElementSibling : el.closest('.has-details');
+    const box = row && row.querySelector('.row-open');
+    if (box) box.checked = true;
+    for (let p = el; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+    if (bar) scrollBelowBar(el);
+  };
+  const readHash = () => {
+    const hash = location.hash.slice(1);
+    if (!hash) {
+      if (bar) { clearTimeout(timer); reset(); paint(); query.value = f.q; }
+      return;
+    }
+    if (!hash.includes('=')) {
+      let id;
+      try { id = decodeURIComponent(hash); } catch { return; }
+      openTo(id);
+      return;
+    }
+    if (!bar) return;
+    const params = new URLSearchParams(hash);
+    clearTimeout(timer);
+    reset();
+    f.q = (params.get('q') || '').toLowerCase();
+    f.k = slugToKind.get(params.get('kind')) || '';
+    f.m = (params.get('method') || '').toLowerCase().split(',').filter(Boolean);
+    paint();
+    query.value = f.q;
+    scrollBelowBar(byId('operations'));
+  };
+
+  if (bar) {
+    query = byId('fb-q');
+    kindSelect = byId('fb-k');
+    methodSet = byId('fb-m');
+    countEl = byId('fb-count');
+    clearButton = byId('fb-clear');
+    empty = byId('fb-empty');
+    for (const o of all('option[data-slug]', bar)) {
+      slugToKind.set(o.dataset.slug, o.value);
+      kindToSlug.set(o.value, o.dataset.slug);
+    }
+    groups = all('.ops-table .group-row').map((header) => {
+      const count = header.querySelector('.group-count');
+      return {el: header.parentNode, count, total: count.textContent, n: 0};
+    });
+    rows = all('.ops-table tr.op-row, .ops-table tr.run-level-row').map((tr) => {
+      let detail = tr.nextElementSibling;
+      if (detail && !detail.classList.contains('detail-row')) detail = null;
+      return {
+        el: tr,
+        detail,
+        runLevel: tr.classList.contains('run-level-row'),
+        m: methodOf(tr),
+        t: label(tr),
+        note: null,
+        group: groups.find((g) => g.el === tr.parentNode),
+        cases: detail ? all('.case', detail).map((c) => {
+          const owner = c.querySelector('.case-owner');
+          return {
+            el: c,
+            k: (c.dataset.k || '').split(' '),
+            m: owner ? methodOf(owner) : '',
+            t: owner ? label(owner) : null,
+          };
+        }) : [],
+      };
+    });
+    total = rows.filter((r) => !r.runLevel).length;
+    query.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { f.q = query.value.trim().toLowerCase(); update(); }, 80);
+    });
+    query.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && query.value) { clearTimeout(timer); query.value = ''; f.q = ''; update(); }
+    });
+    if (kindSelect) kindSelect.addEventListener('change', () => { f.k = kindSelect.value; update(); });
+    if (methodSet) methodSet.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-m]');
+      if (!b) return;
+      const method = b.dataset.m;
+      f.m = f.m.includes(method) ? f.m.filter((m) => m !== method) : [...f.m, method];
+      update();
+    });
+    const clearAll = () => { clearTimeout(timer); reset(); query.value = ''; update(); query.focus(); };
+    clearButton.addEventListener('click', clearAll);
+    empty.querySelector('button').addEventListener('click', clearAll);
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.defaultPrevented) return;
+      const focused = document.activeElement;
+      if (focused && (focused.isContentEditable || focused.matches(TEXT_ENTRY))) return;
+      e.preventDefault();
+      query.focus();
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest('a[href^="#"]');
+    if (link && link.hash && link.hash === location.hash) readHash();
+  });
+  window.addEventListener('hashchange', readHash);
+  readHash();
+})();</script>
+</body>
+</html>

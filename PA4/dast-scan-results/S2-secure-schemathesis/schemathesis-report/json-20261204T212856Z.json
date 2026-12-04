@@ -1,0 +1,386 @@
+{
+  "schemathesis_version": "4.35.0",
+  "command": "st --config-file /work/schemathesis.toml run /work/openapi-secure.json --url http://api:8080 --checks all --seed 763 --generation-database none --report junit,har,vcr,json,html --report-dir /work/schemathesis-report --no-color --rate-limit 4/s",
+  "seed": 763,
+  "started_at": "2026-12-04T21:28:57.139701+00:00",
+  "running_time": 360.58404762199916,
+  "stop_reason": "completed",
+  "complete": true,
+  "exit_code": 1,
+  "operations": {
+    "total": 14,
+    "selected": 14,
+    "tested": 14,
+    "errored": 0,
+    "skipped": 0,
+    "skip_reasons": []
+  },
+  "phases": {
+    "examples": {
+      "status": "failure",
+      "skip_reason": null
+    },
+    "coverage": {
+      "status": "failure",
+      "skip_reason": null
+    },
+    "fuzzing": {
+      "status": "failure",
+      "skip_reason": null
+    },
+    "stateful": {
+      "status": "failure",
+      "skip_reason": null
+    }
+  },
+  "test_cases": {
+    "generated": 1348,
+    "with_failures": 11,
+    "unique_failures": 13,
+    "without_checks": 0,
+    "errored": 0
+  },
+  "failures": [
+    {
+      "type": "ServerError",
+      "code": "ST101",
+      "title": "Server error",
+      "severity": "critical",
+      "count": 2,
+      "operations": [
+        "GET /api/v1/assets",
+        "GET /api/v1/assets/tickets"
+      ]
+    },
+    {
+      "type": "RejectedPositiveData",
+      "code": "ST202",
+      "title": "Schema-valid request rejected",
+      "severity": "medium",
+      "count": 8,
+      "operations": [
+        "GET /api/v1/assets/allocations",
+        "GET /api/v1/assets/tickets",
+        "POST /api/v1/assets",
+        "POST /api/v1/assets/tickets",
+        "POST /api/v1/assets/{assetId}/return",
+        "PUT /api/v1/assets/tickets/{ticketId}",
+        "PUT /api/v1/assets/{assetId}"
+      ]
+    },
+    {
+      "type": "AcceptedNegativeData",
+      "code": "ST201",
+      "title": "Schema-violating request accepted",
+      "severity": "medium",
+      "count": 1,
+      "operations": [
+        "POST /api/v1/assets"
+      ]
+    },
+    {
+      "type": "UndefinedStatusCode",
+      "code": "ST103",
+      "title": "Undocumented status code",
+      "severity": "medium",
+      "count": 2,
+      "operations": [
+        "GET /api/v1/assets",
+        "GET /api/v1/assets/tickets"
+      ]
+    }
+  ],
+  "errors": [],
+  "baseline": null,
+  "filtered": 0,
+  "warnings": {
+    "missing_auth": [
+      "POST /api/v1/assets/tickets"
+    ],
+    "base_url_mismatch": [],
+    "missing_test_data": [
+      "DELETE /api/v1/assets/tickets/{ticketId}"
+    ],
+    "validation_mismatch": [],
+    "missing_deserializer": [],
+    "unused_openapi_auth": [],
+    "unsupported_regex": [],
+    "method_not_allowed": [],
+    "constants_extraction": [],
+    "unmatched_filter": [],
+    "unresolvable_reference": [],
+    "unsupported_field": [],
+    "low_valid_rate": [],
+    "rate_limited": [],
+    "not_served": [],
+    "dictionary_mismatch": []
+  },
+  "valid_rates": {
+    "POST /api/v1/assets": {
+      "examples": {
+        "accepted": 2,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "coverage": {
+        "accepted": 3,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 2,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 19
+      }
+    },
+    "GET /api/v1/assets": {
+      "examples": {
+        "accepted": 1,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "coverage": {
+        "accepted": 17,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 19,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      }
+    },
+    "GET /api/v1/assets/allocations": {
+      "examples": {
+        "accepted": 0,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 1
+      },
+      "coverage": {
+        "accepted": 0,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 1
+      },
+      "fuzzing": {
+        "accepted": 0,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 6
+      }
+    },
+    "POST /api/v1/assets/tickets/{ticketId}/allocate": {
+      "examples": {
+        "accepted": 0,
+        "unreachable": 1,
+        "conflicts": 1,
+        "rejected": 0
+      },
+      "coverage": {
+        "accepted": 1,
+        "unreachable": 0,
+        "conflicts": 2,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 0,
+        "unreachable": 20,
+        "conflicts": 8,
+        "rejected": 0
+      }
+    },
+    "POST /api/v1/assets/{assetId}/return": {
+      "examples": {
+        "accepted": 0,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 1
+      },
+      "coverage": {
+        "accepted": 0,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 1
+      },
+      "fuzzing": {
+        "accepted": 0,
+        "unreachable": 1,
+        "conflicts": 0,
+        "rejected": 6
+      }
+    },
+    "PUT /api/v1/assets/tickets/{ticketId}": {
+      "examples": {
+        "accepted": 1,
+        "unreachable": 2,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "coverage": {
+        "accepted": 1,
+        "unreachable": 0,
+        "conflicts": 7,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 0,
+        "unreachable": 6,
+        "conflicts": 1,
+        "rejected": 10
+      }
+    },
+    "PUT /api/v1/assets/{assetId}": {
+      "examples": {
+        "accepted": 0,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 1
+      },
+      "coverage": {
+        "accepted": 3,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 1
+      },
+      "fuzzing": {
+        "accepted": 1,
+        "unreachable": 4,
+        "conflicts": 0,
+        "rejected": 29
+      }
+    },
+    "GET /api/v1/assets/tickets": {
+      "examples": {
+        "accepted": 1,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "coverage": {
+        "accepted": 17,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 34,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 7
+      }
+    },
+    "GET /api/v1/assets/tickets/{ticketId}": {
+      "examples": {
+        "accepted": 1,
+        "unreachable": 1,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "coverage": {
+        "accepted": 1,
+        "unreachable": 1,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 6,
+        "unreachable": 23,
+        "conflicts": 0,
+        "rejected": 0
+      }
+    },
+    "GET /api/v1/assets/{assetId}": {
+      "examples": {
+        "accepted": 4,
+        "unreachable": 1,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "coverage": {
+        "accepted": 2,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 19,
+        "unreachable": 8,
+        "conflicts": 0,
+        "rejected": 0
+      }
+    },
+    "DELETE /api/v1/assets/tickets/{ticketId}": {
+      "examples": {
+        "accepted": 0,
+        "unreachable": 1,
+        "conflicts": 2,
+        "rejected": 0
+      },
+      "coverage": {
+        "accepted": 0,
+        "unreachable": 0,
+        "conflicts": 3,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 0,
+        "unreachable": 26,
+        "conflicts": 0,
+        "rejected": 0
+      }
+    },
+    "DELETE /api/v1/assets/{assetId}": {
+      "examples": {
+        "accepted": 2,
+        "unreachable": 1,
+        "conflicts": 3,
+        "rejected": 0
+      },
+      "coverage": {
+        "accepted": 1,
+        "unreachable": 2,
+        "conflicts": 1,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 7,
+        "unreachable": 21,
+        "conflicts": 0,
+        "rejected": 0
+      }
+    },
+    "GET /api/v1/health": {
+      "coverage": {
+        "accepted": 1,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      },
+      "fuzzing": {
+        "accepted": 1,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 0
+      }
+    },
+    "POST /api/v1/assets/tickets": {
+      "fuzzing": {
+        "accepted": 0,
+        "unreachable": 0,
+        "conflicts": 0,
+        "rejected": 9
+      }
+    }
+  },
+  "auth": {
+    "reauth_count": 0,
+    "reauth_broke": false
+  }
+}

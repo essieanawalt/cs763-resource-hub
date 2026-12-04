@@ -1,0 +1,4 @@
+# Written by prep/run-schemathesis.sh. No token is stored here; ${SECURE_SCAN_TOKEN} is resolved
+# from the container's environment at run time.
+[headers]
+"X-User-Id" = "40000000-0000-4000-8000-000000000006"

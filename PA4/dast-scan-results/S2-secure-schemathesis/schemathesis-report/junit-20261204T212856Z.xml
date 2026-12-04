@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites errors="0" failures="8" skipped="0" tests="15" time="359.898507">
+  <testsuite name="schemathesis" hostname="b3360b9173fc" errors="0" failures="8" skipped="0" tests="15" time="359.898507">
+    <testcase name="POST /api/v1/assets" time="12.461202">
+      <failure type="failure" message="ST201">1. Test Case ID: B33LAF
+
+- ST201 Schema-violating request accepted
+
+    Invalid data should have been rejected
+    Expected: 400, 401, 403, 404, 405, 406, 409, 415, 422, 428, 429, 5xx
+    Invalid component: in body - balance: Incorrect type
+
+[201] Created:
+
+    `{"id":"39301d74-e55c-4446-94b9-c7ff153c6e10","name":"Arduino Uno kit","type":"physical","category":"IoT node","departmentProgram":"Electrical Engineering","totalStock":8,"remainingStock":8,"defaultLoanDays":14,"availability":{"isAvailable":true,"available":8,"reserved":0,"checkedout":0,"overdue":0},"createdAt":"2026-12-04T21:29:14.0424103+00:00","updatedAt":"2026-12-04T21:29:14.0424103+00:00"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"name": "Arduino Uno kit", "type": "physical", "category": "IoT node", "departmentProgram": "Electrical Engineering", "units": 8, "defaultLoanDays": 14, "balance": null}' http://api:8080/api/v1/assets</failure>
+      <failure type="failure" message="ST202">1. Test Case ID: 4GxZA5
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"name":["Required."],"licenseKeys":["License assets need at least one key."]},"traceId":"00-f800abcda631541a9f585abbbf84d724-8504adcb0b283e4d-00"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"category": "Cloud credits", "departmentProgram": "Computer Science", "name": "", "type": "license"}' http://api:8080/api/v1/assets</failure>
+    </testcase>
+    <testcase name="GET /api/v1/assets" time="26.665286">
+      <failure type="failure" message="ST101, ST103">1. Test Case ID: NYGnKd
+
+- ST101 Server error
+
+- ST103 Undocumented status code
+
+    Received: 500
+    Documented: 200, 400, 401, 429
+
+[500] Internal Server Error:
+
+    `{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.1","title":"An error occurred while processing your request.","status":500,"traceId":"00-edee1ca2f54c707c642f1e440a8ea6aa-3093a825b12f0807-00"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://api:8080/api/v1/assets?category=Laptop&amp;departmentProgram=Computer+Science&amp;availability=available&amp;type=physical&amp;search=laptop&amp;page=2147483646&amp;pageSize=20'</failure>
+    </testcase>
+    <testcase name="GET /api/v1/assets/allocations" time="2.160730">
+      <failure type="failure" message="ST202">1. Test Case ID: OI2W22
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"courseId":["Give exactly one of courseId or researchLabId."]},"traceId":"00-d88889d48d71cca2fed22348b4b18cb6-21268f5a366b0c03-00"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://api:8080/api/v1/assets/allocations?courseId=10000000-0000-4000-8000-000000000001&amp;researchLabId=20000000-0000-4000-8000-000000000002'</failure>
+    </testcase>
+    <testcase name="GET /api/v1/health" time="3.113194" />
+    <testcase name="POST /api/v1/assets/tickets" time="40.590181">
+      <failure type="failure" message="ST202">1. Test Case ID: AMRZj9
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"Bad Request","status":400,"traceId":"00-27526bc0e1b72780a1f1570750b460c3-82611d3ea5cb7a7a-00"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"items": [{"": null, "assetId": "40000000-0000-4000-8000-000000000006", "amount": -2.8278443514042373e+202, "loanDays": 141}], "courseId": "10000000-0000-4000-8000-000000000001", "notes": "Laptops for the dashboard sprint.", "projectId": "30000000-0000-4000-8000-000000000001"}' http://api:8080/api/v1/assets/tickets</failure>
+    </testcase>
+    <testcase name="POST /api/v1/assets/tickets/{ticketId}/allocate" time="13.221954" />
+    <testcase name="POST /api/v1/assets/{assetId}/return" time="3.725057">
+      <failure type="failure" message="ST202">1. Test Case ID: 9IyCYY
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"token":["Required."],"checkInCode":["Required."]},"traceId":"00-238d054bf8461700fcf73ccc8caf8116-745b808f33124db7-00"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"token": "[Filtered]"}' http://api:8080/api/v1/assets/3ac3d64d-b83c-4e08-b4a5-61234c80fff8/return</failure>
+      <failure type="failure" message="ST202">1. Test Case ID: ODycdz
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+    Hint: The request body contains 5 additional properties not defined in the schema (``, `5Ú񕞵:BÖ`, `6.U]` and 2 more). The server appears to reject properties the schema allows. Declare `additionalProperties: false` if extras are not accepted, or make the server ignore unknown fields.
+
+[422] Unprocessable Content:
+
+    `{"type":"https://tools.ietf.org/html/rfc4918#section-11.2","title":"Check-in code does not match this device.","status":422,"detail":"Read the check-in code from the device's label; the device stays checked out.","traceId":"00-8ebc32b20848ecaf12af0e304c426da1-5cd172ddc4eb36d2-00"}`
+
+Reproduce with:
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"": [[-1.5638784656282287e+284, null, 524289], [{}]], "\u00e3": 5.255450670879659e+16, "\u00af": {"+[\udb6c\udf05\u0092xj\u0013\u0012": [":", -5796459978, null], "b": -5.8887115236971575e+203}, "5\u00da\ud915\udfb5\u007f:B\u00d6": false, "6.U]": {"": false, "j\u00efW\u00d4\u0017\u00fa\u0006": "\u00ce\udbd4\udc10\u00de\u00fd\u00ce\uda05\ude082\u00f9%\u00de\u0004Ou", "\u00a5MP": null}, "token": "[Filtered]", "checkInCode": "h"}' http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000002/return</failure>
+    </testcase>
+    <testcase name="PUT /api/v1/assets/tickets/{ticketId}" time="44.634862">
+      <failure type="failure" message="ST202">1. Test Case ID: jNwwuu
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"reason":["Control characters are not allowed."]},"traceId":"00-f312ee39571bb01fb4590e36deefcaf7-ab6347586755519b-00"}`
+
+Reproduce with:
+
+    curl -X PUT -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"status": "closed", "reason": "\u008a"}' http://api:8080/api/v1/assets/tickets/40000000-0000-4000-8000-000000000006</failure>
+    </testcase>
+    <testcase name="PUT /api/v1/assets/{assetId}" time="13.939438">
+      <failure type="failure" message="ST202">1. Test Case ID: 3b9CDi
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"balance":["Required."],"units":["Does not apply to voucher assets."],"defaultLoanDays":["Does not apply to voucher assets."]},"traceId":"00-bc79dc252968098c0817a0ee69d4fa6d-0e3dcf6e0204b819-00"}`
+
+Reproduce with:
+
+    curl -X PUT -H 'X-User-Id: [Filtered]' -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"name": "GPU credit pool", "type": "voucher", "category": "Cloud credits", "departmentProgram": "Computer Science", "units": 12, "defaultLoanDays": 14}' http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000002</failure>
+    </testcase>
+    <testcase name="GET /api/v1/assets/tickets" time="32.269549">
+      <failure type="failure" message="ST101, ST103">1. Test Case ID: z7iNIs
+
+- ST101 Server error
+
+- ST103 Undocumented status code
+
+    Received: 500
+    Documented: 200, 400, 401, 403, 429
+
+[500] Internal Server Error:
+
+    `{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.1","title":"An error occurred while processing your request.","status":500,"traceId":"00-31d5d91904af1daf75eea86e7d368701-bb7a6d85038c2de0-00"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://api:8080/api/v1/assets/tickets?status=pending%2Capproved&amp;assetCategory=Laptop&amp;courseId=10000000-0000-4000-8000-000000000001&amp;researchLabId=20000000-0000-4000-8000-000000000001&amp;projectId=30000000-0000-4000-8000-000000000001&amp;page=2147483646&amp;pageSize=20'</failure>
+      <failure type="failure" message="ST202">1. Test Case ID: EpzK62
+
+- ST202 Schema-valid request rejected
+
+    Valid data should have been accepted
+    Expected: 2xx, 3xx, 401, 403, 404, 409, 429, 5xx
+
+[400] Bad Request:
+
+    `{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"status":["Must be one of: pending, approved, rejected, allocated, closed."]},"traceId":"00-3929bc5a764ceacb7ba46e8567e51bb4-98ac9f99304daa6e-00"}`
+
+Reproduce with:
+
+    curl -X GET -H 'Authorization: [Filtered]' 'http://api:8080/api/v1/assets/tickets?courseId=10000000-0000-4000-8000-000000000001&amp;status=%C2%94&amp;assetCategory=Laptop&amp;researchLabId=20000000-0000-4000-8000-000000000001&amp;projectId=30000000-0000-4000-8000-000000000001'</failure>
+    </testcase>
+    <testcase name="GET /api/v1/assets/tickets/{ticketId}" time="11.352023" />
+    <testcase name="GET /api/v1/assets/{assetId}" time="10.980003" />
+    <testcase name="DELETE /api/v1/assets/tickets/{ticketId}" time="12.409331" />
+    <testcase name="DELETE /api/v1/assets/{assetId}" time="13.810959" />
+    <testcase name="Stateful tests" time="118.564737" />
+  </testsuite>
+</testsuites>

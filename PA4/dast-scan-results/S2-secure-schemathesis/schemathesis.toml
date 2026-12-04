@@ -1,0 +1,4 @@
+# Written by prep/run-schemathesis.sh. No token is stored here; ${SECURE_SCAN_TOKEN} is resolved
+# from the container's environment at run time.
+[headers]
+"Authorization" = "Bearer ${SECURE_SCAN_TOKEN}"
