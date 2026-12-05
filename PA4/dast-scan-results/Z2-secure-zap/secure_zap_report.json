@@ -1,0 +1,833 @@
+{
+	"@programName": "ZAP",
+	"@version": "2.17.1",
+	"@generated": "Fri, 4 Dec 2026 21:02:12",
+	"created": "2026-12-04T21:02:12.239713138Z",
+	"insights":[
+		{
+			"level": "Medium",
+			"reason": "Exceeded High",
+			"site": "http://api:8080",
+			"key": "insight.code.4xx",
+			"description": "Percentage of responses with status code 4xx",
+			"statistic": "98"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://api:8080",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://api:8080",
+			"key": "insight.endpoint.ctype.application/json",
+			"description": "Percentage of endpoints with content type application/json",
+			"statistic": "15"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://api:8080",
+			"key": "insight.endpoint.ctype.application/problem+json",
+			"description": "Percentage of endpoints with content type application/problem+json",
+			"statistic": "84"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://api:8080",
+			"key": "insight.endpoint.method.DELETE",
+			"description": "Percentage of endpoints with method DELETE",
+			"statistic": "7"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://api:8080",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "55"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://api:8080",
+			"key": "insight.endpoint.method.POST",
+			"description": "Percentage of endpoints with method POST",
+			"statistic": "28"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://api:8080",
+			"key": "insight.endpoint.method.PUT",
+			"description": "Percentage of endpoints with method PUT",
+			"statistic": "7"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://api:8080",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "52"
+		}
+	],
+	"site":[ 
+		{
+			"@name": "http://api:8080",
+			"@host": "api",
+			"@port": "8080",
+			"@ssl": "false",
+			"alerts": [ 
+				{
+					"pluginid": "10021",
+					"alertRef": "10021",
+					"alert": "X-Content-Type-Options Header Missing",
+					"name": "X-Content-Type-Options Header Missing",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>The Anti-MIME-Sniffing header X-Content-Type-Options was not set to 'nosniff'. This allows older versions of Internet Explorer and Chrome to perform MIME-sniffing on the response body, potentially causing the response body to be interpreted and displayed as a content type other than the declared content type. Current (early 2014) and legacy versions of Firefox will use the declared content type (if one is set), rather than performing MIME-sniffing.</p>",
+					"instances":[ 
+						{
+							"id": "5",
+							"uri": "http://api:8080/api/v1/assets?category=Laptop&departmentProgram=Computer%20Science&availability=available&type=physical&search=laptop&page=1&pageSize=20",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets (availability,category,departmentProgram,page,pageSize,search,type)",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "4",
+							"uri": "http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000003",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/50000000-0000-4000-8000-000000000003",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "8",
+							"uri": "http://api:8080/api/v1/assets/tickets?status=pending,approved&assetCategory=Laptop&courseId=10000000-0000-4000-8000-000000000001&researchLabId=20000000-0000-4000-8000-000000000001&projectId=30000000-0000-4000-8000-000000000001&page=1&pageSize=20",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets (assetCategory,courseId,page,pageSize,projectId,researchLabId,status)",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "6",
+							"uri": "http://api:8080/api/v1/health",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/health",
+							"method": "GET",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						},
+						{
+							"id": "7",
+							"uri": "http://api:8080/api/v1/assets",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets ()({name,type,category,departmentProgram,units,defaultLoanDays})",
+							"method": "POST",
+							"param": "x-content-type-options",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.\nAt \"High\" threshold this scan rule will not alert on client or server error responses."
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>Ensure that the application/web server sets the Content-Type header appropriately, and that it sets the X-Content-Type-Options header to 'nosniff' for all web pages.</p><p>If possible, ensure that the end user uses a standards-compliant and modern web browser that does not perform MIME-sniffing at all, or that can be directed by the web application/web server to not perform MIME-sniffing.</p>",
+					"otherinfo": "<p>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.</p><p>At \"High\" threshold this scan rule will not alert on client or server error responses.</p>",
+					"reference": "<p>https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/compatibility/gg622941(v=vs.85)</p><p>https://owasp.org/www-community/Security_Headers</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "5"
+				},
+				{
+					"pluginid": "100000",
+					"alertRef": "100000-1",
+					"alert": "A Client Error response code was returned by the server",
+					"name": "A Client Error response code was returned by the server",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>A response code of 409 was returned by the server.</p><p>This may indicate that the application is failing to handle unexpected input correctly.</p><p>Raised by the 'Alert on HTTP Response Code Error' script</p>",
+					"instances":[ 
+						{
+							"id": "1",
+							"uri": "http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000004",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/50000000-0000-4000-8000-000000000004",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "409",
+							"otherinfo": ""
+						},
+						{
+							"id": "4303",
+							"uri": "http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000004/",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/50000000-0000-4000-8000-000000000004\/",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "9",
+							"uri": "http://api:8080/api/v1/assets/tickets/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets\/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "409",
+							"otherinfo": ""
+						},
+						{
+							"id": "4305",
+							"uri": "http://api:8080/api/v1/assets/tickets/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8/",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets\/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8\/",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "18",
+							"uri": "http://api:8080",
+							"nodeName": "http:\/\/api:8080",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "391",
+							"uri": "http://api:8080",
+							"nodeName": "http:\/\/api:8080",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "4310",
+							"uri": "http://api:8080/",
+							"nodeName": "http:\/\/api:8080\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "11",
+							"uri": "http://api:8080/8773124145458530148",
+							"nodeName": "http:\/\/api:8080\/8773124145458530148",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "20",
+							"uri": "http://api:8080/api",
+							"nodeName": "http:\/\/api:8080\/api",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "397",
+							"uri": "http://api:8080/api",
+							"nodeName": "http:\/\/api:8080\/api",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "4313",
+							"uri": "http://api:8080/api/",
+							"nodeName": "http:\/\/api:8080\/api\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "12",
+							"uri": "http://api:8080/api/539536358409147791",
+							"nodeName": "http:\/\/api:8080\/api\/539536358409147791",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "25",
+							"uri": "http://api:8080/api/v1",
+							"nodeName": "http:\/\/api:8080\/api\/v1",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "403",
+							"uri": "http://api:8080/api/v1",
+							"nodeName": "http:\/\/api:8080\/api\/v1",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "4315",
+							"uri": "http://api:8080/api/v1/",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "13",
+							"uri": "http://api:8080/api/v1/2009964337423021753",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/2009964337423021753",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "409",
+							"uri": "http://api:8080/api/v1/assets",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "173",
+							"uri": "http://api:8080/api/v1/assets?category=Laptop&departmentProgram=Computer+Science&availability=http%3A%2F%2Fwww.google.com%2F&type=physical&search=laptop&page=1&pageSize=20",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets (availability,category,departmentProgram,page,pageSize,search,type)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "238",
+							"uri": "http://api:8080/api/v1/assets?category=Laptop&departmentProgram=Computer+Science&availability=available&type=www.google.com%3A80%2Fsearch%3Fq%3DZAP&search=laptop&page=1&pageSize=20",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets (availability,category,departmentProgram,page,pageSize,search,type)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "4316",
+							"uri": "http://api:8080/api/v1/assets/",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "412",
+							"uri": "http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000002",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/50000000-0000-4000-8000-000000000002",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "4321",
+							"uri": "http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000002/",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/50000000-0000-4000-8000-000000000002\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "15",
+							"uri": "http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000002/4941219158234087245",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/50000000-0000-4000-8000-000000000002\/4941219158234087245",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "4855",
+							"uri": "http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000002/actuator/health",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/50000000-0000-4000-8000-000000000002\/actuator\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "4318",
+							"uri": "http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000003/",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/50000000-0000-4000-8000-000000000003\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "14",
+							"uri": "http://api:8080/api/v1/assets/6727550841730026972",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/6727550841730026972",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "10",
+							"uri": "http://api:8080/api/v1/assets/allocations?courseId=10000000-0000-4000-8000-000000000001&researchLabId=20000000-0000-4000-8000-000000000002",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/allocations (courseId,researchLabId)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "418",
+							"uri": "http://api:8080/api/v1/assets/allocations?courseId=697424214967629081.owasp.org&researchLabId=20000000-0000-4000-8000-000000000002",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/allocations (courseId,researchLabId)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "4320",
+							"uri": "http://api:8080/api/v1/assets/allocations/",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/allocations\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "419",
+							"uri": "http://api:8080/api/v1/assets/tickets",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "57",
+							"uri": "http://api:8080/api/v1/assets/tickets?status=http%3A%2F%2Fwww.google.com%2F&assetCategory=Laptop&courseId=10000000-0000-4000-8000-000000000001&researchLabId=20000000-0000-4000-8000-000000000001&projectId=30000000-0000-4000-8000-000000000001&page=1&pageSize=20",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets (assetCategory,courseId,page,pageSize,projectId,researchLabId,status)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "240",
+							"uri": "http://api:8080/api/v1/assets/tickets?status=pending%2Capproved&assetCategory=Laptop&courseId=10000000-0000-4000-8000-000000000001&researchLabId=20000000-0000-4000-8000-000000000001&projectId=http%3A%2F%2Fwww.google.com%2F&page=1&pageSize=20",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets (assetCategory,courseId,page,pageSize,projectId,researchLabId,status)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "4324",
+							"uri": "http://api:8080/api/v1/assets/tickets/",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "4323",
+							"uri": "http://api:8080/api/v1/assets/tickets/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8/",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets\/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "17",
+							"uri": "http://api:8080/api/v1/assets/tickets/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8/3173784569736247862",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets\/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8\/3173784569736247862",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "16",
+							"uri": "http://api:8080/api/v1/assets/tickets/5197537858420971942",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets\/5197537858420971942",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "4326",
+							"uri": "http://api:8080/api/v1/health/",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/health\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "108",
+							"uri": "http://api:8080/api/v1/assets",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets ()({name,type,category,departmentProgram,units,defaultLoanDays})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "245",
+							"uri": "http://api:8080/api/v1/assets",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets ()({name,type,category,departmentProgram,units,defaultLoanDays})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "4306",
+							"uri": "http://api:8080/api/v1/assets/",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/ ()({name,type,category,departmentProgram,units,defaultLoanDays})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "2",
+							"uri": "http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000002/return",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/50000000-0000-4000-8000-000000000002\/return ()({token,checkInCode})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "387",
+							"uri": "http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000002/return",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/50000000-0000-4000-8000-000000000002\/return ()({token,checkInCode})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "4301",
+							"uri": "http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000002/return/",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/50000000-0000-4000-8000-000000000002\/return\/ ()({token,checkInCode})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "21",
+							"uri": "http://api:8080/api/v1/assets/tickets",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets ()({courseId,projectId,notes,items:[{assetId,quantity,loanDays},{assetId,quantity},{assetId,amount}]})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "3",
+							"uri": "http://api:8080/api/v1/assets/tickets",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets ()({courseId,projectId,notes,items:[{assetId,quantity,loanDays},{assetId,quantity},{assetId,amount}]})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "239",
+							"uri": "http://api:8080/api/v1/assets/tickets",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets ()({courseId,projectId,notes,items:[{assetId,quantity,loanDays},{assetId,quantity},{assetId,amount}]})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "4308",
+							"uri": "http://api:8080/api/v1/assets/tickets/",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets\/ ()({courseId,projectId,notes,items:[{assetId,quantity,loanDays},{assetId,quantity},{assetId,amount}]})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "4307",
+							"uri": "http://api:8080/api/v1/assets/tickets/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8/allocate/",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets\/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8\/allocate\/",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "3198",
+							"uri": "http://api:8080/computeMetadata/v1/",
+							"nodeName": "http:\/\/api:8080\/computeMetadata\/v1\/ ()({token,checkInCode})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "3180",
+							"uri": "http://api:8080/latest/meta-data/",
+							"nodeName": "http:\/\/api:8080\/latest\/meta-data\/ ()({token,checkInCode})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "3273",
+							"uri": "http://api:8080/metadata/instance",
+							"nodeName": "http:\/\/api:8080\/metadata\/instance ()({token,checkInCode})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "3279",
+							"uri": "http://api:8080/metadata/v1",
+							"nodeName": "http:\/\/api:8080\/metadata\/v1 ()({token,checkInCode})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "3213",
+							"uri": "http://api:8080/opc/v1/instance/",
+							"nodeName": "http:\/\/api:8080\/opc\/v1\/instance\/ ()({token,checkInCode})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "3227",
+							"uri": "http://api:8080/opc/v2/instance/",
+							"nodeName": "http:\/\/api:8080\/opc\/v2\/instance\/ ()({token,checkInCode})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "3292",
+							"uri": "http://api:8080/openstack/latest/meta_data.json",
+							"nodeName": "http:\/\/api:8080\/openstack\/latest\/meta_data.json ()({token,checkInCode})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "0",
+							"uri": "http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000003",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/50000000-0000-4000-8000-000000000003 ()({name,type,category,departmentProgram,units,defaultLoanDays})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "241",
+							"uri": "http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000003",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/50000000-0000-4000-8000-000000000003 ()({name,type,category,departmentProgram,units,defaultLoanDays})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "4302",
+							"uri": "http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000003/",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/50000000-0000-4000-8000-000000000003\/ ()({name,type,category,departmentProgram,units,defaultLoanDays})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "22",
+							"uri": "http://api:8080/api/v1/assets/tickets/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets\/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8 ()({status,reason})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "400",
+							"otherinfo": ""
+						},
+						{
+							"id": "69",
+							"uri": "http://api:8080/api/v1/assets/tickets/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets\/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8 ()({status,reason})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "409",
+							"otherinfo": ""
+						},
+						{
+							"id": "389",
+							"uri": "http://api:8080/api/v1/assets/tickets/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets\/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8 ()({status,reason})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "4304",
+							"uri": "http://api:8080/api/v1/assets/tickets/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8/",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets\/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8\/ ()({status,reason})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						}
+					],
+					"count": "62",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "388",
+					"wascid": "20",
+					"sourceid": "10"
+				},
+				{
+					"pluginid": "10112",
+					"alertRef": "10112",
+					"alert": "Session Management Response Identified",
+					"name": "Session Management Response Identified",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The given response has been identified as containing a session management token. The 'Other Info' field contains a set of header tokens that can be used in the Header Based Session Management Method. If the request is in a context which has a Session Management Method set to \"Auto-Detect\" then this rule will change the session management to use the tokens identified.</p>",
+					"instances":[ 
+						{
+							"id": "4029",
+							"uri": "http://api:8080/api/v1/assets/tickets/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8/allocate",
+							"nodeName": "http:\/\/api:8080\/api\/v1\/assets\/tickets\/0cd7c8cb-3a1c-4fa3-9752-a0bcd18f3cd8\/allocate",
+							"method": "POST",
+							"param": "allocations[1].devices[0].token",
+							"attack": "",
+							"evidence": "allocations[1].devices[0].token",
+							"otherinfo": "json:allocations[1].devices[0].token\njson:allocations[1].devices[1].token"
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
+					"otherinfo": "<p>json:allocations[1].devices[0].token</p><p>json:allocations[1].devices[1].token</p>",
+					"reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id/</p>",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "19"
+				}
+			]
+		}
+	],
+	"sequences":[
+	]
+
+}

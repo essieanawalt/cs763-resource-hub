@@ -1,0 +1,5 @@
+# Scan working files, not results: Schemathesis caches and the per-run OpenAPI scratch copies
+# (each run folder keeps its own committed copy).
+.schemathesis/
+.hypothesis/
+inputs/

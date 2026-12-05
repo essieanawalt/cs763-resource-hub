@@ -1,0 +1,253 @@
+2026-12-04 19:50:46,557 Trigger hook: cli_opts, args: 1
+2026-12-04 19:50:46,557 Using port: 60321
+2026-12-04 19:50:46,557 Trigger hook: start_zap, args: 2
+2026-12-04 19:50:46,557 Starting ZAP
+2026-12-04 19:50:46,558 Params: ['/zap/zap-x.sh', '-daemon', '-port', '60321', '-host', '0.0.0.0', '-config', 'database.recoverylog=false', '-config', 'api.disablekey=true', '-config', 'api.addrs.addr.name=.*', '-config', 'api.addrs.addr.regex=true', '-config', 'stats.pkg.apiscan-api=1', '-addonupdate', '-addoninstall', 'pscanrulesBeta']
+2026-12-04 19:50:46,560 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:50:47,563 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:50:48,565 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:50:49,567 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:50:50,573 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:50:51,577 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:50:52,581 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:50:53,585 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:50:54,596 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:50:55,602 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:50:56,605 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:50:57,612 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:50:58,617 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:50:59,620 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:00,624 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:01,630 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:02,634 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:03,638 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:04,640 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:05,643 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:06,651 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:07,653 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:08,657 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:09,659 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:10,662 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:11,668 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:12,671 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:13,674 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:13,710 http://localhost:60321 "GET http://zap/JSON/core/view/version/ HTTP/1.1" 200 20
+2026-12-04 19:51:13,710 ZAP Version 2.17.1
+2026-12-04 19:51:13,710 Took 27 seconds
+2026-12-04 19:51:13,710 Trigger hook: zap_started, args: 2
+2026-12-04 19:51:13,710 Tune
+2026-12-04 19:51:13,710 Disable all tags
+2026-12-04 19:51:13,711 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:13,713 http://localhost:60321 "GET http://zap/JSON/pscan/action/disableAllTags/ HTTP/1.1" 200 15
+2026-12-04 19:51:13,713 Set max pscan alerts
+2026-12-04 19:51:13,714 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:13,717 http://localhost:60321 "GET http://zap/JSON/pscan/action/setMaxAlertsPerRule/?maxAlerts=10 HTTP/1.1" 200 15
+2026-12-04 19:51:13,717 Trigger hook: zap_tuned, args: 1
+2026-12-04 19:51:13,717 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:13,721 http://localhost:60321 "GET http://zap/JSON/script/view/listEngines/ HTTP/1.1" 200 63
+2026-12-04 19:51:13,721 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:13,725 http://localhost:60321 "GET http://zap/JSON/script/action/load/?scriptName=AlertOnHttpResponseCodeErrors.js&scriptType=httpsender&scriptEngine=Graal.js&fileName=%2Fhome%2Fzap%2F.ZAP_D%2Fscripts%2Fscripts%2Fhttpsender%2FAlertOnHttpResponseCodeErrors.js HTTP/1.1" 200 15
+2026-12-04 19:51:13,725 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:13,728 http://localhost:60321 "GET http://zap/JSON/script/action/enable/?scriptName=AlertOnHttpResponseCodeErrors.js HTTP/1.1" 200 15
+2026-12-04 19:51:13,729 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:13,731 http://localhost:60321 "GET http://zap/JSON/script/action/load/?scriptName=AlertOnUnexpectedContentTypes.js&scriptType=httpsender&scriptEngine=Graal.js&fileName=%2Fhome%2Fzap%2F.ZAP_D%2Fscripts%2Fscripts%2Fhttpsender%2FAlertOnUnexpectedContentTypes.js HTTP/1.1" 200 15
+2026-12-04 19:51:13,731 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:13,733 http://localhost:60321 "GET http://zap/JSON/script/action/enable/?scriptName=AlertOnUnexpectedContentTypes.js HTTP/1.1" 200 15
+2026-12-04 19:51:13,734 Trigger hook: importing_openapi, args: 2
+2026-12-04 19:51:13,734 Import OpenAPI File /zap/spec/openapi.json
+2026-12-04 19:51:13,734 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:14,084 http://localhost:60321 "GET http://zap/JSON/openapi/action/importFile/?file=%2Fzap%2Fspec%2Fopenapi.json&target=http%3A%2F%2Fapi%3A8080 HTTP/1.1" 200 17
+2026-12-04 19:51:14,084 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:14,087 http://localhost:60321 "GET http://zap/JSON/core/view/urls/ HTTP/1.1" 200 975
+2026-12-04 19:51:14,087 Using target from imported file: http://api:8080
+2026-12-04 19:51:14,087 Using override, new target: http://api:8080
+2026-12-04 19:51:14,087 Number of Imported URLs: 13
+2026-12-04 19:51:14,087 Import warnings: []
+2026-12-04 19:51:14,087 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:14,089 http://localhost:60321 "GET http://zap/JSON/pscan/view/recordsToScan/ HTTP/1.1" 200 22
+2026-12-04 19:51:14,089 Records to scan...
+2026-12-04 19:51:14,089 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:14,090 http://localhost:60321 "GET http://zap/JSON/pscan/view/recordsToScan/ HTTP/1.1" 200 22
+2026-12-04 19:51:14,090 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:14,091 http://localhost:60321 "GET http://zap/JSON/pscan/view/recordsToScan/ HTTP/1.1" 200 22
+2026-12-04 19:51:14,091 Records to passive scan : 21
+2026-12-04 19:51:16,097 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,103 http://localhost:60321 "GET http://zap/JSON/pscan/view/recordsToScan/ HTTP/1.1" 200 21
+2026-12-04 19:51:16,103 Passive scanning complete
+2026-12-04 19:51:16,104 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,107 http://localhost:60321 "GET http://zap/JSON/core/view/urls/ HTTP/1.1" 200 975
+2026-12-04 19:51:16,107 Trigger hook: zap_get_alerts, args: 4
+2026-12-04 19:51:16,108 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,132 http://localhost:60321 "GET http://zap/JSON/core/view/alerts/?baseurl=http%3A%2F%2Fapi%3A8080&start=0&count=5000 HTTP/1.1" 200 65947
+2026-12-04 19:51:16,133 Reading 5000 alerts from 0
+2026-12-04 19:51:16,133 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,149 http://localhost:60321 "GET http://zap/JSON/core/view/alerts/?start=5000&count=5000 HTTP/1.1" 200 13
+2026-12-04 19:51:16,149 Total number of alerts: 32
+2026-12-04 19:51:16,149 Trigger hook: zap_get_alerts_wrap, args: 1
+2026-12-04 19:51:16,150 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,174 http://localhost:60321 "GET http://zap/JSON/ascan/view/scanners/?scanPolicyName=Default+Policy HTTP/1.1" 200 13567
+2026-12-04 19:51:16,175 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,178 http://localhost:60321 "GET http://zap/JSON/pscan/view/scanners/ HTTP/1.1" 200 9449
+2026-12-04 19:51:16,179 Trigger hook: print_rules_wrap, args: 2
+2026-12-04 19:51:16,179 Trigger hook: print_rules_wrap, args: 2
+2026-12-04 19:51:16,179 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,181 http://localhost:60321 "GET http://zap/JSON/core/view/message/?id=7 HTTP/1.1" 200 1124
+2026-12-04 19:51:16,182 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,183 http://localhost:60321 "GET http://zap/JSON/core/view/message/?id=1 HTTP/1.1" 200 705
+2026-12-04 19:51:16,183 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,184 http://localhost:60321 "GET http://zap/JSON/core/view/message/?id=13 HTTP/1.1" 200 924
+2026-12-04 19:51:16,185 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,186 http://localhost:60321 "GET http://zap/JSON/core/view/message/?id=5 HTTP/1.1" 200 1259
+2026-12-04 19:51:16,187 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,188 http://localhost:60321 "GET http://zap/JSON/core/view/message/?id=7 HTTP/1.1" 200 1124
+2026-12-04 19:51:16,188 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,189 http://localhost:60321 "GET http://zap/JSON/core/view/message/?id=5 HTTP/1.1" 200 1259
+2026-12-04 19:51:16,189 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,190 http://localhost:60321 "GET http://zap/JSON/core/view/message/?id=1 HTTP/1.1" 200 705
+2026-12-04 19:51:16,190 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,191 http://localhost:60321 "GET http://zap/JSON/core/view/message/?id=13 HTTP/1.1" 200 924
+2026-12-04 19:51:16,191 Trigger hook: print_rules_wrap, args: 2
+2026-12-04 19:51:16,191 Trigger hook: print_rules_wrap, args: 2
+2026-12-04 19:51:16,192 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,381 http://localhost:60321 "GET http://zap/OTHER/core/other/htmlreport/ HTTP/1.1" 200 65968
+2026-12-04 19:51:16,382 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,411 http://localhost:60321 "GET http://zap/OTHER/core/other/jsonreport/ HTTP/1.1" 200 22883
+2026-12-04 19:51:16,412 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,438 http://localhost:60321 "GET http://zap/OTHER/core/other/mdreport/ HTTP/1.1" 200 18898
+2026-12-04 19:51:16,439 Trigger hook: zap_pre_shutdown, args: 1
+2026-12-04 19:51:16,439 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,442 http://localhost:60321 "GET http://zap/JSON/core/view/messages/ HTTP/1.1" 200 17294
+2026-12-04 19:51:16,444 Starting new HTTP connection (1): localhost:60321
+2026-12-04 19:51:16,445 http://localhost:60321 "GET http://zap/JSON/core/action/shutdown/ HTTP/1.1" 200 15
+2026-12-04 19:51:16,445 Trigger hook: pre_exit, args: 3
+Total of 13 URLs
+PASS: Directory Browsing [0]
+PASS: Vulnerable JS Library (Powered by Retire.js) [10003]
+PASS: Swagger UI Secret & Vulnerability Detector [100043]
+PASS: In Page Banner Information Leak [10009]
+PASS: Cookie No HttpOnly Flag [10010]
+PASS: Cookie Without Secure Flag [10011]
+PASS: Re-examine Cache-control Directives [10015]
+PASS: Cross-Domain JavaScript Source File Inclusion [10017]
+PASS: Content-Type Header Missing [10019]
+PASS: Anti-clickjacking Header [10020]
+PASS: Information Disclosure - Debug Error Messages [10023]
+PASS: Information Disclosure - Sensitive Information in URL [10024]
+PASS: Information Disclosure - Sensitive Information in HTTP Referrer Header [10025]
+PASS: HTTP Parameter Override [10026]
+PASS: Information Disclosure - Suspicious Comments [10027]
+PASS: Off-site Redirect [10028]
+PASS: Cookie Poisoning [10029]
+PASS: User Controllable Charset [10030]
+PASS: User Controllable HTML Element Attribute (Potential XSS) [10031]
+PASS: Viewstate [10032]
+PASS: Directory Browsing [10033]
+PASS: Heartbleed OpenSSL Vulnerability (Indicative) [10034]
+PASS: Strict-Transport-Security Header [10035]
+PASS: HTTP Server Response Header [10036]
+PASS: Server Leaks Information via "X-Powered-By" HTTP Response Header Field(s) [10037]
+PASS: Content Security Policy (CSP) Header Not Set [10038]
+PASS: X-Backend-Server Header Information Leak [10039]
+PASS: Secure Pages Include Mixed Content [10040]
+PASS: HTTP to HTTPS Insecure Transition in Form Post [10041]
+PASS: HTTPS to HTTP Insecure Transition in Form Post [10042]
+PASS: User Controllable JavaScript Event (XSS) [10043]
+PASS: Big Redirect Detected (Potential Sensitive Information Leak) [10044]
+PASS: Source Code Disclosure - /WEB-INF Folder [10045]
+PASS: HTTPS Content Available via HTTP [10047]
+PASS: Remote Code Execution - Shell Shock [10048]
+PASS: Content Cacheability [10049]
+PASS: Retrieved from Cache [10050]
+PASS: X-ChromeLogger-Data (XCOLD) Header Information Leak [10052]
+PASS: Cookie without SameSite Attribute [10054]
+PASS: CSP [10055]
+PASS: X-Debug-Token Information Leak [10056]
+PASS: Username Hash Found [10057]
+PASS: GET for POST [10058]
+PASS: X-AspNet-Version Response Header [10061]
+PASS: PII Disclosure [10062]
+PASS: Permissions Policy Header Not Set [10063]
+PASS: Timestamp Disclosure [10096]
+PASS: Hash Disclosure [10097]
+PASS: Cross-Domain Misconfiguration [10098]
+PASS: Source Code Disclosure [10099]
+PASS: User Agent Fuzzer [10104]
+PASS: Weak Authentication Method [10105]
+PASS: HTTP Only Site [10106]
+PASS: Reverse Tabnabbing [10108]
+PASS: Modern Web Application [10109]
+PASS: Dangerous JS Functions [10110]
+PASS: Authentication Request Identified [10111]
+PASS: Session Management Response Identified [10112]
+PASS: Verification Request Identified [10113]
+PASS: Script Served From Malicious Domain (polyfill) [10115]
+PASS: ZAP is Out of Date [10116]
+PASS: Absence of Anti-CSRF Tokens [10202]
+PASS: Private IP Disclosure [2]
+PASS: Heartbleed OpenSSL Vulnerability [20015]
+PASS: Source Code Disclosure - CVE-2012-1823 [20017]
+PASS: Remote Code Execution - CVE-2012-1823 [20018]
+PASS: External Redirect [20019]
+PASS: Server Side Technology Version with Known Vulnerabilities [20020]
+PASS: Session ID in URL Rewrite [3]
+PASS: Buffer Overflow [30001]
+PASS: Format String Error [30002]
+PASS: CRLF Injection [40003]
+PASS: Parameter Tampering [40008]
+PASS: Server Side Include [40009]
+PASS: Cross Site Scripting (Reflected) [40012]
+PASS: Cross Site Scripting (Persistent) [40014]
+PASS: Cross Site Scripting (Persistent) - Prime [40016]
+PASS: Cross Site Scripting (Persistent) - Spider [40017]
+PASS: SQL Injection [40018]
+PASS: SQL Injection - MySQL (Time Based) [40019]
+PASS: SQL Injection - Hypersonic SQL (Time Based) [40020]
+PASS: SQL Injection - Oracle (Time Based) [40021]
+PASS: SQL Injection - PostgreSQL (Time Based) [40022]
+PASS: Cross Site Scripting (DOM Based) [40026]
+PASS: SQL Injection - MsSQL (Time Based) [40027]
+PASS: ELMAH Information Leak [40028]
+PASS: Trace.axd Information Leak [40029]
+PASS: .htaccess Information Leak [40032]
+PASS: .env Information Leak [40034]
+PASS: Hidden File Finder [40035]
+PASS: Spring Actuator Information Leak [40042]
+PASS: Log4Shell [40043]
+PASS: Exponential Entity Expansion (Billion Laughs Attack) [40044]
+PASS: Spring4Shell [40045]
+PASS: Remote Code Execution (React2Shell) [40048]
+PASS: Script Active Scan Rules [50000]
+PASS: Script Passive Scan Rules [50001]
+PASS: Path Traversal [6]
+PASS: Remote File Inclusion [7]
+PASS: Insecure JSF ViewState [90001]
+PASS: Java Serialization Object [90002]
+PASS: Sub Resource Integrity Attribute Missing [90003]
+PASS: Charset Mismatch [90011]
+PASS: XSLT Injection [90017]
+PASS: Server Side Code Injection [90019]
+PASS: Remote OS Command Injection [90020]
+PASS: XPath Injection [90021]
+PASS: Application Error Disclosure [90022]
+PASS: XML External Entity Attack [90023]
+PASS: Generic Padding Oracle [90024]
+PASS: SOAP Action Spoofing [90026]
+PASS: SOAP XML Injection [90029]
+PASS: WSDL File Detection [90030]
+PASS: Loosely Scoped Cookie [90033]
+PASS: Cloud Metadata Potentially Exposed [90034]
+PASS: Server Side Template Injection [90035]
+PASS: Server Side Template Injection (Blind) [90036]
+PASS: Remote OS Command Injection (Time Based) [90037]
+WARN-NEW: X-Content-Type-Options Header Missing [10021] x 4 
+	http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001 (200 OK)
+	http://api:8080/api/v1/health (200 OK)
+	http://api:8080/api/v1/assets/tickets?status=pending,approved&assetCategory=Laptop&courseId=10000000-0000-4000-8000-000000000001&researchLabId=20000000-0000-4000-8000-000000000001&projectId=30000000-0000-4000-8000-000000000001&page=1&pageSize=20 (200 OK)
+	http://api:8080/api/v1/assets?category=Laptop&departmentProgram=Computer%20Science&availability=available&type=physical&search=laptop&page=1&pageSize=20 (200 OK)
+WARN-NEW: Cross-Origin-Resource-Policy Header Missing or Invalid [90004] x 4 
+	http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001 (200 OK)
+	http://api:8080/api/v1/assets?category=Laptop&departmentProgram=Computer%20Science&availability=available&type=physical&search=laptop&page=1&pageSize=20 (200 OK)
+	http://api:8080/api/v1/health (200 OK)
+	http://api:8080/api/v1/assets/tickets?status=pending,approved&assetCategory=Laptop&courseId=10000000-0000-4000-8000-000000000001&researchLabId=20000000-0000-4000-8000-000000000001&projectId=30000000-0000-4000-8000-000000000001&page=1&pageSize=20 (200 OK)
+FAIL-NEW: 0	FAIL-INPROG: 0	WARN-NEW: 2	WARN-INPROG: 0	INFO: 0	IGNORE: 0	PASS: 118
+exit=2

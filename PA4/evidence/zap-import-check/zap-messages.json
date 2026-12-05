@@ -1,0 +1,170 @@
+[
+  {
+    "id": "1",
+    "requestLine": "GET http://api:8080/api/v1/health HTTP/1.1",
+    "requestHeader": "GET http://api:8080/api/v1/health HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\ncontent-length: 0\r\n\r\n",
+    "requestBody": "",
+    "responseStatusLine": "HTTP/1.1 200 OK",
+    "responseBody": "{\"status\":\"healthy\",\"database\":\"reachable\"}"
+  },
+  {
+    "id": "2",
+    "requestLine": "GET http://api:8080 HTTP/1.1",
+    "requestHeader": "GET http://api:8080 HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\n\r\n",
+    "requestBody": "",
+    "responseStatusLine": "HTTP/1.0 0",
+    "responseBody": ""
+  },
+  {
+    "id": "3",
+    "requestLine": "GET http://api:8080/api HTTP/1.1",
+    "requestHeader": "GET http://api:8080/api HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\n\r\n",
+    "requestBody": "",
+    "responseStatusLine": "HTTP/1.0 0",
+    "responseBody": ""
+  },
+  {
+    "id": "4",
+    "requestLine": "GET http://api:8080/api/v1 HTTP/1.1",
+    "requestHeader": "GET http://api:8080/api/v1 HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\n\r\n",
+    "requestBody": "",
+    "responseStatusLine": "HTTP/1.0 0",
+    "responseBody": ""
+  },
+  {
+    "id": "5",
+    "requestLine": "GET http://api:8080/api/v1/assets?category=Laptop&departmentProgram=Computer%20Science&availability=available&type=physical&search=laptop&page=1&pageSize=20 HTTP/1.1",
+    "requestHeader": "GET http://api:8080/api/v1/assets?category=Laptop&departmentProgram=Computer%20Science&availability=available&type=physical&search=laptop&page=1&pageSize=20 HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\ncontent-length: 0\r\n\r\n",
+    "requestBody": "",
+    "responseStatusLine": "HTTP/1.1 200 OK",
+    "responseBody": "{\"items\":[{\"id\":\"50000000-0000-4000-8000-000000000002\",\"name\":\"Dell Latitude 7450 laptop\",\"type\":\"physical\",\"category\":\"Laptop\",\"departmentProgram\":\"Computer Science\",\"totalStock\":5,\"remainingStock\":5,\"defaultLoanDays\":30,\"availability\":{\"isAvailable\":true,\"available\":5,\"reserved\":0,\"checkedout\":0,\"overdue\":0},\"createdAt\":\"2026-11-01T00:01:00+00:00\",\"updatedAt\":\"2026-11-01T00:01:00+00:00\"}],\"page\":1,\"pageSize\":20,\"total\":1}"
+  },
+  {
+    "id": "6",
+    "requestLine": "POST http://api:8080/api/v1/assets HTTP/1.1",
+    "requestHeader": "POST http://api:8080/api/v1/assets HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\ncontent-type: application/json\r\ncontent-length: 142\r\n\r\n",
+    "requestBody": "{\"name\":\"Arduino Uno kit\",\"type\":\"physical\",\"category\":\"IoT node\",\"departmentProgram\":\"Electrical Engineering\",\"units\":8,\"defaultLoanDays\":14}",
+    "responseStatusLine": "HTTP/1.1 401 Unauthorized",
+    "responseBody": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Unknown caller.\",\"status\":401,\"detail\":\"Send the id of a known user in the X-User-Id header.\",\"traceId\":\"00-c6b876859107474e1405fa65f9dd6a29-d8f7b740bcc545ce-00\"}"
+  },
+  {
+    "id": "7",
+    "requestLine": "GET http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001 HTTP/1.1",
+    "requestHeader": "GET http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001 HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\ncontent-length: 0\r\n\r\n",
+    "requestBody": "",
+    "responseStatusLine": "HTTP/1.1 200 OK",
+    "responseBody": "{\"id\":\"50000000-0000-4000-8000-000000000001\",\"name\":\"Raspberry Pi 5 kit\",\"type\":\"physical\",\"category\":\"IoT node\",\"departmentProgram\":\"Electrical Engineering\",\"totalStock\":10,\"remainingStock\":10,\"defaultLoanDays\":14,\"availability\":{\"isAvailable\":true,\"available\":10,\"reserved\":0,\"checkedout\":0,\"overdue\":0},\"createdAt\":\"2026-11-01T00:00:00+00:00\",\"updatedAt\":\"2026-11-01T00:00:00+00:00\"}"
+  },
+  {
+    "id": "8",
+    "requestLine": "GET http://api:8080/api/v1/assets HTTP/1.1",
+    "requestHeader": "GET http://api:8080/api/v1/assets HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\n\r\n",
+    "requestBody": "",
+    "responseStatusLine": "HTTP/1.0 0",
+    "responseBody": ""
+  },
+  {
+    "id": "9",
+    "requestLine": "PUT http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001 HTTP/1.1",
+    "requestHeader": "PUT http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001 HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\ncontent-type: application/json\r\ncontent-length: 146\r\n\r\n",
+    "requestBody": "{\"name\":\"Raspberry Pi 5 kit\",\"type\":\"physical\",\"category\":\"IoT node\",\"departmentProgram\":\"Electrical Engineering\",\"units\":12,\"defaultLoanDays\":14}",
+    "responseStatusLine": "HTTP/1.1 401 Unauthorized",
+    "responseBody": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Unknown caller.\",\"status\":401,\"detail\":\"Send the id of a known user in the X-User-Id header.\",\"traceId\":\"00-c8cb8186de0630968eb911fe52b1393e-9ce24a5921165598-00\"}"
+  },
+  {
+    "id": "10",
+    "requestLine": "DELETE http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001 HTTP/1.1",
+    "requestHeader": "DELETE http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001 HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/problem+json\r\ncontent-length: 0\r\n\r\n",
+    "requestBody": "",
+    "responseStatusLine": "HTTP/1.1 401 Unauthorized",
+    "responseBody": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Unknown caller.\",\"status\":401,\"detail\":\"Send the id of a known user in the X-User-Id header.\",\"traceId\":\"00-4bfc1bf37a08ee186c63d5f0ff79cd4a-ccfc5d7fd04bed8e-00\"}"
+  },
+  {
+    "id": "11",
+    "requestLine": "POST http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001/return HTTP/1.1",
+    "requestHeader": "POST http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001/return HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\ncontent-type: application/json\r\ncontent-length: 45\r\n\r\n",
+    "requestBody": "{\"token\":\"John Doe\",\"checkInCode\":\"John Doe\"}",
+    "responseStatusLine": "HTTP/1.1 401 Unauthorized",
+    "responseBody": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Unknown caller.\",\"status\":401,\"detail\":\"Send the id of a known user in the X-User-Id header.\",\"traceId\":\"00-08166f6f546e999af4453f91988750a8-a789a005ec28be54-00\"}"
+  },
+  {
+    "id": "12",
+    "requestLine": "GET http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001 HTTP/1.1",
+    "requestHeader": "GET http://api:8080/api/v1/assets/50000000-0000-4000-8000-000000000001 HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\n\r\n",
+    "requestBody": "",
+    "responseStatusLine": "HTTP/1.0 0",
+    "responseBody": ""
+  },
+  {
+    "id": "13",
+    "requestLine": "GET http://api:8080/api/v1/assets/tickets?status=pending,approved&assetCategory=Laptop&courseId=10000000-0000-4000-8000-000000000001&researchLabId=20000000-0000-4000-8000-000000000001&projectId=30000000-0000-4000-8000-000000000001&page=1&pageSize=20 HTTP/1.1",
+    "requestHeader": "GET http://api:8080/api/v1/assets/tickets?status=pending,approved&assetCategory=Laptop&courseId=10000000-0000-4000-8000-000000000001&researchLabId=20000000-0000-4000-8000-000000000001&projectId=30000000-0000-4000-8000-000000000001&page=1&pageSize=20 HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\ncontent-length: 0\r\n\r\n",
+    "requestBody": "",
+    "responseStatusLine": "HTTP/1.1 200 OK",
+    "responseBody": "{\"items\":[],\"page\":1,\"pageSize\":20,\"total\":0}"
+  },
+  {
+    "id": "14",
+    "requestLine": "POST http://api:8080/api/v1/assets/tickets HTTP/1.1",
+    "requestHeader": "POST http://api:8080/api/v1/assets/tickets HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\ncontent-type: application/json\r\ncontent-length: 364\r\n\r\n",
+    "requestBody": "{\"courseId\":\"10000000-0000-4000-8000-000000000001\",\"projectId\":\"30000000-0000-4000-8000-000000000001\",\"notes\":\"Laptops for the dashboard sprint.\",\"items\":[{\"assetId\":\"50000000-0000-4000-8000-000000000002\",\"quantity\":2,\"loanDays\":21},{\"assetId\":\"50000000-0000-4000-8000-000000000003\",\"quantity\":1},{\"assetId\":\"50000000-0000-4000-8000-000000000004\",\"amount\":250.0}]}",
+    "responseStatusLine": "HTTP/1.1 401 Unauthorized",
+    "responseBody": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Unknown caller.\",\"status\":401,\"detail\":\"Send the id of a known user in the X-User-Id header.\",\"traceId\":\"00-cbe97f3a6244982d787be668d50b99ef-7a54041be152ce99-00\"}"
+  },
+  {
+    "id": "15",
+    "requestLine": "GET http://api:8080/api/v1/assets/tickets/ticketId HTTP/1.1",
+    "requestHeader": "GET http://api:8080/api/v1/assets/tickets/ticketId HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\ncontent-length: 0\r\n\r\n",
+    "requestBody": "",
+    "responseStatusLine": "HTTP/1.1 404 Not Found",
+    "responseBody": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"00-17c0ae12085e6f93587f90bf8cdcf872-d7a308278f37ee32-00\"}"
+  },
+  {
+    "id": "16",
+    "requestLine": "GET http://api:8080/api/v1/assets/tickets HTTP/1.1",
+    "requestHeader": "GET http://api:8080/api/v1/assets/tickets HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\n\r\n",
+    "requestBody": "",
+    "responseStatusLine": "HTTP/1.0 0",
+    "responseBody": ""
+  },
+  {
+    "id": "17",
+    "requestLine": "PUT http://api:8080/api/v1/assets/tickets/ticketId HTTP/1.1",
+    "requestHeader": "PUT http://api:8080/api/v1/assets/tickets/ticketId HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\ncontent-type: application/json\r\ncontent-length: 47\r\n\r\n",
+    "requestBody": "{\"status\":\"approved\",\"reason\":\"Within budget.\"}",
+    "responseStatusLine": "HTTP/1.1 404 Not Found",
+    "responseBody": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"00-832f1572abaf95f116f758a48724ad7c-4cf21e6a5897b081-00\"}"
+  },
+  {
+    "id": "18",
+    "requestLine": "DELETE http://api:8080/api/v1/assets/tickets/ticketId HTTP/1.1",
+    "requestHeader": "DELETE http://api:8080/api/v1/assets/tickets/ticketId HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/problem+json\r\ncontent-length: 0\r\n\r\n",
+    "requestBody": "",
+    "responseStatusLine": "HTTP/1.1 404 Not Found",
+    "responseBody": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"00-c7696ab2a8f64ab4e38549bee6403de0-c50dee7c520d08fe-00\"}"
+  },
+  {
+    "id": "19",
+    "requestLine": "POST http://api:8080/api/v1/assets/tickets/ticketId/allocate HTTP/1.1",
+    "requestHeader": "POST http://api:8080/api/v1/assets/tickets/ticketId/allocate HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\ncontent-length: 0\r\n\r\n",
+    "requestBody": "",
+    "responseStatusLine": "HTTP/1.1 404 Not Found",
+    "responseBody": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"00-7db7760b9628cb04e821a39406e0aae5-120dc226fd79967e-00\"}"
+  },
+  {
+    "id": "20",
+    "requestLine": "GET http://api:8080/api/v1/assets/tickets/ticketId HTTP/1.1",
+    "requestHeader": "GET http://api:8080/api/v1/assets/tickets/ticketId HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\n\r\n",
+    "requestBody": "",
+    "responseStatusLine": "HTTP/1.0 0",
+    "responseBody": ""
+  },
+  {
+    "id": "21",
+    "requestLine": "GET http://api:8080/api/v1/assets/allocations?courseId=10000000-0000-4000-8000-000000000001&researchLabId=20000000-0000-4000-8000-000000000002 HTTP/1.1",
+    "requestHeader": "GET http://api:8080/api/v1/assets/allocations?courseId=10000000-0000-4000-8000-000000000001&researchLabId=20000000-0000-4000-8000-000000000002 HTTP/1.1\r\nhost: api:8080\r\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36\r\npragma: no-cache\r\ncache-control: no-cache\r\naccept: application/json, application/problem+json\r\ncontent-length: 0\r\n\r\n",
+    "requestBody": "",
+    "responseStatusLine": "HTTP/1.1 401 Unauthorized",
+    "responseBody": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.2\",\"title\":\"Unknown caller.\",\"status\":401,\"detail\":\"Send the id of a known user in the X-User-Id header.\",\"traceId\":\"00-e9e904ec76b22402f18f9e29265c1a6b-98cb0bd02b3a60e3-00\"}"
+  }
+]

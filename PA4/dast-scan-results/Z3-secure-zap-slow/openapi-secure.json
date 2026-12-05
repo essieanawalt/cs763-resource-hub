@@ -1,0 +1,2208 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Resource Allocation & Help Desk Hub API",
+    "version": "1.0.0",
+    "description": "One description shared by both builds, for DAST scanning. Naive build = PA2/functional-codebase; secure build = PA3/secure-codebase. Both map the same 14 operations. Where the builds differ (authentication, roles, status codes, error bodies), each operation says which build each part applies to.\n\nAuthentication: the naive build identifies the caller with the X-User-Id header (a seeded user id, no proof of identity); operations that do not call the actor check need no header at all. The secure build requires a Bearer JWT (RS256, verified locally against a JWKS file; claims sub = seeded user id, roles = [\"admin\"] or [\"faculty_instructor\"]) on every operation except GET /api/v1/health.\n\nJSON: property names are camelCase; enum values are snake_case strings (integers are rejected); null properties are left out of responses. Errors are RFC 7807 problem details (application/problem+json).\n\nRoles. Naive build: role is read from the seeded user row (course_instructor, lab_advisor, it_director, administrator). Secure build: role comes from the token's roles claim; admin covers the IT director and the administrator, faculty_instructor covers course instructors and lab advisors.\n\nSecure build only: every response can also be 429 (fixed-window rate limit: 300 requests/60 s per token sub, 200 requests/60 s per client IP without a valid token) and request bodies over 2 MiB are refused by Kestrel.",
+    "x-ai-disclosure": {
+      "Tool": "Claude Code (Claude Opus 5.5)",
+      "Language stack": "C# / ASP.NET Core (.NET 10), PostgreSQL 18, EF Core",
+      "Prompt Summary": "Written to my spec: one shared file for both builds, all 14 operations as coded, seeded GUIDs as examples, both auth schemes, AI disclosure in info; documentation only",
+      "AI Contribution": "Whole file: paths, parameters, request and response schemas, status codes, problem-detail shapes, both security schemes and per-build differences (~100%)",
+      "Human Modifications": "None yet",
+      "Verification": "Parsed as JSON with python3 -m json.tool; every operation checked by hand against Endpoints/, Contracts/ and Services/ of both builds; validated with openapi-spec-validator 0.7.2 (OK, no errors); reviewed by me against the prompt (operation count, examples, schemes, no secrets); not run against either build",
+      "Confidence": "Medium (handler-written responses High; framework-generated responses such as 401 challenge bodies, 404 on non-GUID ids, 415 and binding 400s are documented from ASP.NET Core defaults, not observed)"
+    },
+    "x-scan-copy": "Generated per-scan copy of PA4/dast-scan-results/openapi.json by prep/make-scan-openapi.py, not the source description. Build: secure. Ticket id: 0df0ad79-9a60-4734-8b92-98d74bdd3409. Date: 2026-12-04. Only change: on the four {assetId}/{ticketId} paths the path-level $ref parameter is removed and each operation has its own full path parameter with one example (GET/PUT /api/v1/assets/{assetId} = 50000000-0000-4000-8000-000000000003 license, DELETE /api/v1/assets/{assetId} = 50000000-0000-4000-8000-000000000004 voucher, POST /api/v1/assets/{assetId}/return = 50000000-0000-4000-8000-000000000002 laptop, every {ticketId} = the ticket id above)."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local default; scanners override this."
+    }
+  ],
+  "tags": [
+    {
+      "name": "health",
+      "description": "Service and database reachability."
+    },
+    {
+      "name": "assets",
+      "description": "Asset catalog, stock and device returns."
+    },
+    {
+      "name": "tickets",
+      "description": "Resource request tickets, their lifecycle and allocation."
+    },
+    {
+      "name": "allocations",
+      "description": "Active allocations for one course or research lab."
+    }
+  ],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "operationId": "getHealth",
+        "summary": "Health check (database reachability)",
+        "description": "Both builds: no authentication. Secure build: explicitly AllowAnonymous under the deny-by-default policy; still rate limited per client IP.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Database reachable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                },
+                "example": {
+                  "status": "healthy",
+                  "database": "reachable"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "description": "Database unreachable. Plain JSON, not a problem document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                },
+                "example": {
+                  "status": "unhealthy",
+                  "database": "unreachable"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assets": {
+      "post": {
+        "tags": [
+          "assets"
+        ],
+        "operationId": "createAsset",
+        "summary": "Create an asset",
+        "description": "Naive: X-User-Id of a user with role administrator. Secure: Bearer token with role admin.\n\nOrder of checks: caller/role, then body validation (400), then create (201). Which stock fields apply depends on type: physical needs units and defaultLoanDays; license needs licenseKeys; voucher needs balance; fields for other types must be absent (400). Secure build: license keys are encrypted before storage; text fields reject control characters other than tab, CR and LF (400).",
+        "security": [
+          {
+            "XUserId": []
+          },
+          {
+            "BearerJwt": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetRequest"
+              },
+              "examples": {
+                "physical": {
+                  "value": {
+                    "name": "Arduino Uno kit",
+                    "type": "physical",
+                    "category": "IoT node",
+                    "departmentProgram": "Electrical Engineering",
+                    "units": 8,
+                    "defaultLoanDays": 14
+                  }
+                },
+                "voucher": {
+                  "value": {
+                    "name": "GPU credit pool",
+                    "type": "voucher",
+                    "category": "Cloud credits",
+                    "departmentProgram": "Computer Science",
+                    "balance": 1000.0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created. Location header is /api/v1/assets/{id}.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Asset"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "assets"
+        ],
+        "operationId": "listAssets",
+        "summary": "List and filter assets",
+        "description": "Naive: no authentication (the handler does not read X-User-Id). Secure: any valid Bearer token (any role); without one, 401.\n\nResults ordered by createdAt descending, then id. Invalid availability, type, page or pageSize values give 400 with an errors entry for that field.",
+        "security": [
+          {},
+          {
+            "BearerJwt": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "Exact match, case-insensitive, trimmed.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Laptop"
+          },
+          {
+            "name": "departmentProgram",
+            "in": "query",
+            "required": false,
+            "description": "Exact match, case-insensitive, trimmed.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Computer Science"
+          },
+          {
+            "name": "availability",
+            "in": "query",
+            "required": false,
+            "description": "available: remaining units or balance above 0. reserved: physical assets on an approved ticket. checkedout: has an unreturned device not yet due. overdue: has an unreturned device past due. Case-insensitive.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "available",
+                "reserved",
+                "checkedout",
+                "overdue"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Case-insensitive.",
+            "schema": {
+              "$ref": "#/components/schemas/AssetType"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Substring of the asset name, case-insensitive. Names only, never key values.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "laptop"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of assets.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedSecureOnly"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/assets/{assetId}": {
+      "get": {
+        "tags": [
+          "assets"
+        ],
+        "operationId": "getAsset",
+        "summary": "Read one asset",
+        "description": "Naive: no authentication. Secure: any valid Bearer token (any role).",
+        "security": [
+          {},
+          {
+            "BearerJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The asset.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Asset"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedSecureOnly"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "description": "Asset id. The route has a :guid constraint, so a non-GUID value does not match the route and the framework answers 404.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "examples": {
+              "license": {
+                "summary": "JetBrains IDE license (license)",
+                "value": "50000000-0000-4000-8000-000000000003"
+              }
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "assets"
+        ],
+        "operationId": "updateAsset",
+        "summary": "Replace an asset's fields and stock",
+        "description": "Naive: role administrator via X-User-Id. Secure: Bearer token with role admin.\n\nOrder of checks: caller/role (401/403), body validation (400, same rules as create), asset lookup (404), type change refused (400, errors.type), then stock checks (409): physical units below units handed out, license keys that were already issued left out of licenseKeys, voucher balance below credits already allocated. licenseKeys is the full new key list.",
+        "security": [
+          {
+            "XUserId": []
+          },
+          {
+            "BearerJwt": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetRequest"
+              },
+              "example": {
+                "name": "Raspberry Pi 5 kit",
+                "type": "physical",
+                "category": "IoT node",
+                "departmentProgram": "Electrical Engineering",
+                "units": 12,
+                "defaultLoanDays": 14
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated asset.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Asset"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "description": "Asset id. The route has a :guid constraint, so a non-GUID value does not match the route and the framework answers 404.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "examples": {
+              "license": {
+                "summary": "JetBrains IDE license (license)",
+                "value": "50000000-0000-4000-8000-000000000003"
+              }
+            }
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "assets"
+        ],
+        "operationId": "deleteAsset",
+        "summary": "Delete an asset",
+        "description": "Naive: role administrator via X-User-Id. Secure: Bearer token with role admin. 409 when any ticket item or allocation refers to the asset.",
+        "security": [
+          {
+            "XUserId": []
+          },
+          {
+            "BearerJwt": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted. No body."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "description": "Asset id. The route has a :guid constraint, so a non-GUID value does not match the route and the framework answers 404.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "examples": {
+              "voucher": {
+                "summary": "Cloud credit pool (voucher)",
+                "value": "50000000-0000-4000-8000-000000000004"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/assets/{assetId}/return": {
+      "post": {
+        "tags": [
+          "assets"
+        ],
+        "operationId": "returnDevice",
+        "summary": "Return one checked-out device of a physical asset",
+        "description": "Naive: role administrator via X-User-Id; body needs token only. Secure: Bearer token with role admin; body needs token and checkInCode, and a wrong checkInCode gives 422.\n\nOrder of checks: caller/role, body validation (400), asset lookup (404 'Asset not found.'), asset must be physical (400, errors.assetId), device with this token on this asset (404), device not already returned (409), secure only: check-in code matches (422).",
+        "security": [
+          {
+            "XUserId": []
+          },
+          {
+            "BearerJwt": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Device returned; stock incremented by one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "description": "Secure build only. Check-in code does not match the device; the device stays checked out. Title 'Check-in code does not match this device.'",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "description": "Asset id. The route has a :guid constraint, so a non-GUID value does not match the route and the framework answers 404.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "examples": {
+              "physicalLaptop": {
+                "summary": "Dell Latitude 7450 laptop (physical)",
+                "value": "50000000-0000-4000-8000-000000000002"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/assets/tickets": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "operationId": "submitTicket",
+        "summary": "Submit a resource request ticket",
+        "description": "Naive: X-User-Id of a course_instructor or lab_advisor (other roles 403). Secure: Bearer token with role faculty_instructor (admin 403).\n\nOrder of checks: caller/role, body validation (400), then the requester's right to ask for that group (403): naive build, an instructor only for their own course and an advisor only for their own lab; secure build, faculty only for a course or lab they are associated with in the seeded users. The requester is always the caller (X-User-Id or token sub), never a body field. status and reason are not allowed here (400).\n\nBody rules: exactly one of courseId or researchLabId; projectId, if given, must exist and belong to that course or lab; 1 to 20 items, each asset at most once; physical and license items take quantity 1..1000 and no amount; voucher items take amount (> 0, at most 2 decimals, at most 10000000000) and no quantity; loanDays 1..365 only for physical items; notes at most 2000 characters. Validation error keys use the form items[n].assetId, items[n].quantity, items[n].amount, items[n].loanDays.",
+        "security": [
+          {
+            "XUserId": []
+          },
+          {
+            "BearerJwt": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketContentRequest"
+              },
+              "examples": {
+                "course": {
+                  "summary": "Course instructor 40000000-0000-4000-8000-000000000001 (CS501 A1)",
+                  "value": {
+                    "courseId": "10000000-0000-4000-8000-000000000001",
+                    "projectId": "30000000-0000-4000-8000-000000000001",
+                    "notes": "Laptops for the dashboard sprint.",
+                    "items": [
+                      {
+                        "assetId": "50000000-0000-4000-8000-000000000002",
+                        "quantity": 2,
+                        "loanDays": 21
+                      },
+                      {
+                        "assetId": "50000000-0000-4000-8000-000000000003",
+                        "quantity": 1
+                      },
+                      {
+                        "assetId": "50000000-0000-4000-8000-000000000004",
+                        "amount": 250.0
+                      }
+                    ]
+                  }
+                },
+                "lab": {
+                  "summary": "Lab advisor 40000000-0000-4000-8000-000000000004 (Embedded Systems Lab)",
+                  "value": {
+                    "researchLabId": "20000000-0000-4000-8000-000000000002",
+                    "projectId": "30000000-0000-4000-8000-000000000002",
+                    "items": [
+                      {
+                        "assetId": "50000000-0000-4000-8000-000000000001",
+                        "quantity": 3
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Ticket created in status pending. Location header is /api/v1/assets/tickets/{id}.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "tickets"
+        ],
+        "operationId": "listTickets",
+        "summary": "List and filter tickets",
+        "description": "Naive: no authentication; returns every ticket. Secure: Bearer token with role admin or faculty_instructor (otherwise 403); admins see all tickets, faculty only tickets they submitted, and total counts only those rows; withdrawn (soft-deleted) tickets are not listed.\n\nOrdered by createdAt descending, then id. Items are returned without events or metrics.",
+        "security": [
+          {},
+          {
+            "BearerJwt": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "One status or a comma-separated list (e.g. pending,approved). Case-insensitive; an unknown value gives 400.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "pending,approved"
+          },
+          {
+            "name": "assetCategory",
+            "in": "query",
+            "required": false,
+            "description": "Tickets with at least one item whose asset category matches exactly, case-insensitive.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Laptop"
+          },
+          {
+            "name": "courseId",
+            "in": "query",
+            "required": false,
+            "description": "Must parse as a GUID; otherwise the framework answers 400.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "10000000-0000-4000-8000-000000000001"
+          },
+          {
+            "name": "researchLabId",
+            "in": "query",
+            "required": false,
+            "description": "Must parse as a GUID; otherwise the framework answers 400.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "20000000-0000-4000-8000-000000000001"
+          },
+          {
+            "name": "projectId",
+            "in": "query",
+            "required": false,
+            "description": "Must parse as a GUID; otherwise the framework answers 400.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "30000000-0000-4000-8000-000000000001"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of tickets.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedSecureOnly"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenSecureOnly"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/api/v1/assets/tickets/{ticketId}": {
+      "get": {
+        "tags": [
+          "tickets"
+        ],
+        "operationId": "getTicket",
+        "summary": "Read one ticket with its event history and timing metrics",
+        "description": "Naive: no authentication; any ticket is readable. Secure: Bearer token with role admin or faculty_instructor (otherwise 403); a faculty caller reading a ticket they did not submit gets 404, the same as a ticket that does not exist; withdrawn tickets are 404.",
+        "security": [
+          {},
+          {
+            "BearerJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The ticket, including events and metrics.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedSecureOnly"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenSecureOnly"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "description": "Ticket id, as returned by POST /api/v1/assets/tickets. No tickets are seeded (spec section 7), so create one first; there is no seeded example. The route has a :guid constraint, so a non-GUID value gets 404 from the framework.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "examples": {
+              "scanTicket": {
+                "summary": "Ticket created for this scan by prep/create-ticket.sh",
+                "value": "0df0ad79-9a60-4734-8b92-98d74bdd3409"
+              }
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "tickets"
+        ],
+        "operationId": "updateTicket",
+        "summary": "Edit a pending ticket's content, or move the ticket to a new status",
+        "description": "The body is EITHER new content (same shape and rules as submit) OR a status change (status plus optional reason, at most 500 characters). Sending status together with any content field gives 400 (errors.status). Moving to allocated gives 409 'Use the allocate command.'; moving to pending gives 409 'Tickets cannot move back to pending.'\n\nStatus change, naive build: any known X-User-Id (401 otherwise); ticket lookup (404); role check (403): approved and rejected need it_director, closed needs administrator; then current status (409): approve and reject only from pending, close only from allocated.\nStatus change, secure build: role admin required first (403 for any other role, whatever the ticket); then ticket lookup (404); then the same current-status rules (409).\n\nContent edit, naive build: any known X-User-Id; ticket lookup (404); only the requester (403); only while pending (409); then body validation (400) and group check (403) as in submit.\nContent edit, secure build: role faculty_instructor required first (403); a ticket the caller did not submit is 404; only while pending (409); then body validation (400) and group check (403).",
+        "security": [
+          {
+            "XUserId": []
+          },
+          {
+            "BearerJwt": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/TicketContentRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TicketStatusChangeRequest"
+                  }
+                ]
+              },
+              "examples": {
+                "approve": {
+                  "summary": "Status change",
+                  "value": {
+                    "status": "approved",
+                    "reason": "Within budget."
+                  }
+                },
+                "content": {
+                  "summary": "Content edit by the requester",
+                  "value": {
+                    "courseId": "10000000-0000-4000-8000-000000000001",
+                    "items": [
+                      {
+                        "assetId": "50000000-0000-4000-8000-000000000002",
+                        "quantity": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated ticket (without events or metrics).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "description": "Ticket id, as returned by POST /api/v1/assets/tickets. No tickets are seeded (spec section 7), so create one first; there is no seeded example. The route has a :guid constraint, so a non-GUID value gets 404 from the framework.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "examples": {
+              "scanTicket": {
+                "summary": "Ticket created for this scan by prep/create-ticket.sh",
+                "value": "0df0ad79-9a60-4734-8b92-98d74bdd3409"
+              }
+            }
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "tickets"
+        ],
+        "operationId": "deleteTicket",
+        "summary": "Delete (withdraw) a pending ticket",
+        "description": "Naive: any known X-User-Id; ticket lookup (404); only the requester or an administrator (403); only while pending (409). The ticket row and its events are hard-deleted.\nSecure: Bearer token with role admin or faculty_instructor (otherwise 403); a ticket that is not the faculty caller's own is 404; only while pending (409). The ticket is soft-deleted (deletedAt set, a 'deleted' event added) and afterwards answers 404.",
+        "security": [
+          {
+            "XUserId": []
+          },
+          {
+            "BearerJwt": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted. No body."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "description": "Ticket id, as returned by POST /api/v1/assets/tickets. No tickets are seeded (spec section 7), so create one first; there is no seeded example. The route has a :guid constraint, so a non-GUID value gets 404 from the framework.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "examples": {
+              "scanTicket": {
+                "summary": "Ticket created for this scan by prep/create-ticket.sh",
+                "value": "0df0ad79-9a60-4734-8b92-98d74bdd3409"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/assets/tickets/{ticketId}/allocate": {
+      "post": {
+        "tags": [
+          "tickets"
+        ],
+        "operationId": "allocateTicket",
+        "summary": "Allocate an approved ticket (all or nothing)",
+        "description": "No request body. Naive: role administrator via X-User-Id (the IT director gets 403). Secure: Bearer token with role admin.\n\nTicket lookup (404); the ticket must be approved (409 'Only approved tickets can be allocated.'); every item must have enough stock or balance, or nothing is allocated and the 409 carries a shortages array. On success the ticket becomes allocated; physical items get one device token per unit, license items get keys, voucher items deduct credits. Secure build: each device in the response also carries its one-time checkInCode, and license keys are decrypted only for this response.",
+        "security": [
+          {
+            "XUserId": []
+          },
+          {
+            "BearerJwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Allocated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "Ticket not approved (plain problem), or not enough stock (problem with a shortages extension; the ticket stays approved and can be allocated later).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ShortageProblemDetails"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "description": "Ticket id, as returned by POST /api/v1/assets/tickets. No tickets are seeded (spec section 7), so create one first; there is no seeded example. The route has a :guid constraint, so a non-GUID value gets 404 from the framework.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "examples": {
+              "scanTicket": {
+                "summary": "Ticket created for this scan by prep/create-ticket.sh",
+                "value": "0df0ad79-9a60-4734-8b92-98d74bdd3409"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/assets/allocations": {
+      "get": {
+        "tags": [
+          "allocations"
+        ],
+        "operationId": "listActiveAllocations",
+        "summary": "Active allocations and metrics for one course or research lab",
+        "description": "Give exactly one of courseId or researchLabId (400 otherwise, errors.courseId); an unknown id gives 400 (errors.courseId or errors.researchLabId). Active means: physical devices not yet returned, and license and voucher allocations whose ticket is not closed.\n\nNaive: any known X-User-Id (401 otherwise); after the query checks, 403 unless the caller is administrator or it_director, the course's instructor (courseId) or the lab's advisor (researchLabId). License key values are always listed.\nSecure: Bearer token with role admin or faculty_instructor; any other role gets 403 before the query checks. Admins see every group; a faculty caller asking for a group they are not associated with gets 200 with an empty allocations list and zero counts. License key values are included only for admins and for the requester of the allocation's ticket; device check-in codes are never listed.",
+        "security": [
+          {
+            "XUserId": []
+          },
+          {
+            "BearerJwt": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "courseId",
+            "in": "query",
+            "required": false,
+            "description": "Exactly one of courseId or researchLabId.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "10000000-0000-4000-8000-000000000001"
+          },
+          {
+            "name": "researchLabId",
+            "in": "query",
+            "required": false,
+            "description": "Exactly one of courseId or researchLabId.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "20000000-0000-4000-8000-000000000002"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active allocations with summary counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActiveAllocations"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationProblem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "XUserId": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-User-Id",
+        "description": "NAIVE BUILD ONLY (PA2). The id of a seeded user; there is no proof of identity. A missing, non-GUID or unknown id gives 401; the wrong role gives 403. Seeded ids: 40000000-0000-4000-8000-000000000001 (course instructor, CS501 A1), ...0002 (course instructor, EE580 B1), ...0003 (lab advisor, Data Science Lab), ...0004 (lab advisor, Embedded Systems Lab), ...0005 (IT director), ...0006 (administrator). The secure build ignores this header."
+      },
+      "BearerJwt": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "SECURE BUILD ONLY (PA3). RS256 JWT verified locally against the configured JWKS file (key chosen by kid; no jku/x5u/jwk headers honoured). Required claims: iss and aud matching the configured JWT_ISSUER and JWT_AUDIENCE, exp (60 s clock skew), sub = a seeded user id as a GUID string, roles = JSON array of strings, \"admin\" or \"faculty_instructor\". Any other shape gives 401 without detail. Required on every operation except GET /api/v1/health. The naive build ignores the Authorization header. No token is included in this file; mint one for the scanner from the PA3 test key set."
+      }
+    },
+    "parameters": {
+      "assetId": {
+        "name": "assetId",
+        "in": "path",
+        "required": true,
+        "description": "Asset id. The route has a :guid constraint, so a non-GUID value does not match the route and the framework answers 404.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "examples": {
+          "physicalPi": {
+            "summary": "Raspberry Pi 5 kit (physical)",
+            "value": "50000000-0000-4000-8000-000000000001"
+          },
+          "physicalLaptop": {
+            "summary": "Dell Latitude 7450 laptop (physical)",
+            "value": "50000000-0000-4000-8000-000000000002"
+          },
+          "license": {
+            "summary": "JetBrains IDE license (license)",
+            "value": "50000000-0000-4000-8000-000000000003"
+          },
+          "voucher": {
+            "summary": "Cloud credit pool (voucher)",
+            "value": "50000000-0000-4000-8000-000000000004"
+          }
+        }
+      },
+      "ticketId": {
+        "name": "ticketId",
+        "in": "path",
+        "required": true,
+        "description": "Ticket id, as returned by POST /api/v1/assets/tickets. No tickets are seeded (spec section 7), so create one first; there is no seeded example. The route has a :guid constraint, so a non-GUID value gets 404 from the framework.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "page": {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "description": "1-based page number, default 1. Below 1 gives 400 (errors.page); a non-integer is a framework binding 400.",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "pageSize": {
+        "name": "pageSize",
+        "in": "query",
+        "required": false,
+        "description": "Default 20, range 1..100; outside it gives 400 (errors.pageSize).",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      }
+    },
+    "headers": {
+      "Location": {
+        "description": "Path of the created resource.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "RetryAfter": {
+        "description": "Seconds until the rate-limit window resets (at least 1).",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "WwwAuthenticate": {
+        "description": "Secure build: 'Bearer' (with error=\"invalid_token\" when a token was sent but rejected). Not sent by the naive build.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "responses": {
+      "ValidationProblem": {
+        "description": "Both builds. Invalid input. Handler-written validation problems have an errors map keyed by field name (e.g. name, type, units, licenseKeys, items[0].quantity, page, availability). A malformed JSON body, an unknown enum string, or a query value that cannot bind (e.g. page=abc, courseId=not-a-guid) is refused by the framework with 400 and may carry no errors map.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ValidationProblemDetails"
+            },
+            "example": {
+              "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+              "title": "One or more validation errors occurred.",
+              "status": 400,
+              "errors": {
+                "units": [
+                  "Physical assets need between 1 and 100000 units."
+                ]
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Naive build: X-User-Id missing, not a GUID, or not a seeded user; problem with title 'Unknown caller.' and a detail naming the header. Secure build: Bearer token missing or invalid; the authentication handler sends WWW-Authenticate: Bearer and no reason, and the status-code-pages middleware fills in a generic problem body.",
+        "headers": {
+          "WWW-Authenticate": {
+            "$ref": "#/components/headers/WwwAuthenticate"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
+              "title": "Unknown caller.",
+              "status": 401,
+              "detail": "Send the id of a known user in the X-User-Id header."
+            }
+          }
+        }
+      },
+      "UnauthorizedSecureOnly": {
+        "description": "Secure build only: Bearer token missing or invalid (WWW-Authenticate: Bearer, generic problem body). The naive build does not authenticate this operation.",
+        "headers": {
+          "WWW-Authenticate": {
+            "$ref": "#/components/headers/WwwAuthenticate"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Both builds. Caller is known but not allowed. Title 'Not allowed.'; detail names the roles needed or the rule broken (e.g. 'This action needs one of these roles: Administrator.' in the naive build, '... roles: admin.' in the secure build).",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://tools.ietf.org/html/rfc9110#section-15.5.4",
+              "title": "Not allowed.",
+              "status": 403,
+              "detail": "This action needs one of these roles: admin."
+            }
+          }
+        }
+      },
+      "ForbiddenSecureOnly": {
+        "description": "Secure build only: the token's roles include neither admin nor faculty_instructor. Title 'Not allowed.'.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Both builds. Handler-written problem with only a title (e.g. 'Asset not found.', 'Ticket not found.', 'No device with this token was checked out from this asset.'). Secure build: a ticket the caller may not touch is also 404 with the same title. A path id that is not a GUID never reaches a handler and gets the framework's 404.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+              "title": "Ticket not found.",
+              "status": 404
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Both builds. The request conflicts with the record's current state. Title states the rule; detail, when present, gives the current state.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "type": "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+              "title": "Only pending tickets can be changed.",
+              "status": 409,
+              "detail": "The ticket is approved."
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "Both builds (framework). The request body is not sent as application/json.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Secure build only. Rate limit exceeded (per token sub, or per client IP without a valid token). Never returned by the naive build.",
+        "headers": {
+          "Retry-After": {
+            "$ref": "#/components/headers/RetryAfter"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "AssetType": {
+        "type": "string",
+        "enum": [
+          "physical",
+          "license",
+          "voucher"
+        ]
+      },
+      "TicketStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "approved",
+          "rejected",
+          "allocated",
+          "closed"
+        ]
+      },
+      "TicketEventType": {
+        "type": "string",
+        "description": "deleted appears only in the secure build (soft delete).",
+        "enum": [
+          "submitted",
+          "updated",
+          "approved",
+          "rejected",
+          "allocation_succeeded",
+          "allocation_failed",
+          "closed",
+          "deleted"
+        ]
+      },
+      "HealthStatus": {
+        "type": "object",
+        "required": [
+          "status",
+          "database"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "healthy",
+              "unhealthy"
+            ]
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "reachable",
+              "unreachable"
+            ]
+          }
+        }
+      },
+      "AssetRequest": {
+        "type": "object",
+        "description": "Body for POST and PUT /api/v1/assets. Text fields are trimmed. Fields that do not apply to the type must be left out.",
+        "required": [
+          "name",
+          "type",
+          "category",
+          "departmentProgram"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "type": {
+            "$ref": "#/components/schemas/AssetType"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "departmentProgram": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "units": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 100000,
+            "description": "Physical only, required."
+          },
+          "defaultLoanDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 365,
+            "description": "Physical only, required."
+          },
+          "licenseKeys": {
+            "type": "array",
+            "description": "License only, required: 1..10000 unique keys, each 1..100 letters, digits or dashes starting with a letter or digit.",
+            "minItems": 1,
+            "maxItems": 10000,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,99}$"
+            }
+          },
+          "balance": {
+            "type": "number",
+            "description": "Voucher only, required: > 0, at most 10000000000, at most 2 decimal places.",
+            "maximum": 10000000000,
+            "exclusiveMinimum": true,
+            "minimum": 0
+          }
+        }
+      },
+      "Availability": {
+        "type": "object",
+        "description": "Availability by type; fields that do not apply to the type are left out.",
+        "required": [
+          "isAvailable"
+        ],
+        "properties": {
+          "isAvailable": {
+            "type": "boolean"
+          },
+          "available": {
+            "type": "number"
+          },
+          "reserved": {
+            "type": "integer"
+          },
+          "checkedout": {
+            "type": "integer"
+          },
+          "overdue": {
+            "type": "integer"
+          },
+          "issued": {
+            "type": "integer"
+          },
+          "balance": {
+            "type": "number"
+          },
+          "allocated": {
+            "type": "number"
+          }
+        }
+      },
+      "Asset": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type",
+          "category",
+          "departmentProgram",
+          "totalStock",
+          "remainingStock",
+          "availability",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "50000000-0000-4000-8000-000000000001"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/AssetType"
+          },
+          "category": {
+            "type": "string"
+          },
+          "departmentProgram": {
+            "type": "string"
+          },
+          "totalStock": {
+            "type": "number",
+            "description": "Units or keys, or total credits for vouchers."
+          },
+          "remainingStock": {
+            "type": "number"
+          },
+          "defaultLoanDays": {
+            "type": "integer",
+            "description": "Physical only."
+          },
+          "availability": {
+            "$ref": "#/components/schemas/Availability"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AssetPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Asset"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        }
+      },
+      "TicketItemRequest": {
+        "type": "object",
+        "required": [
+          "assetId"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Must name an existing asset; each asset at most once per ticket.",
+            "example": "50000000-0000-4000-8000-000000000002"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Physical and license items, required; not allowed for vouchers."
+          },
+          "amount": {
+            "type": "number",
+            "description": "Voucher items, required: > 0, at most 2 decimals, at most 10000000000; not allowed for physical and license."
+          },
+          "loanDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 365,
+            "description": "Physical items only, optional (defaults to the asset's defaultLoanDays)."
+          }
+        }
+      },
+      "TicketContentRequest": {
+        "type": "object",
+        "description": "Ticket content for POST, and for PUT when editing a pending ticket. Exactly one of courseId or researchLabId. status and reason must be absent.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "10000000-0000-4000-8000-000000000001"
+          },
+          "researchLabId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "20000000-0000-4000-8000-000000000001"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Optional; must belong to the given course or lab.",
+            "example": "30000000-0000-4000-8000-000000000001"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/TicketItemRequest"
+            }
+          }
+        }
+      },
+      "TicketStatusChangeRequest": {
+        "type": "object",
+        "description": "PUT only. No content fields may be sent with it.",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/TicketStatus"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "TicketItem": {
+        "type": "object",
+        "required": [
+          "assetId",
+          "assetName",
+          "assetType",
+          "category"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetName": {
+            "type": "string"
+          },
+          "assetType": {
+            "$ref": "#/components/schemas/AssetType"
+          },
+          "category": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "loanDays": {
+            "type": "integer"
+          }
+        }
+      },
+      "TicketEvent": {
+        "type": "object",
+        "required": [
+          "type",
+          "occurredAt"
+        ],
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/TicketEventType"
+          },
+          "fromStatus": {
+            "$ref": "#/components/schemas/TicketStatus"
+          },
+          "toStatus": {
+            "$ref": "#/components/schemas/TicketStatus"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TicketMetrics": {
+        "type": "object",
+        "description": "Seconds between lifecycle steps; each is left out until both steps happened.",
+        "required": [
+          "allocationAttempts",
+          "failedAllocationAttempts"
+        ],
+        "properties": {
+          "submittedToDecisionSeconds": {
+            "type": "number"
+          },
+          "approvedToAllocatedSeconds": {
+            "type": "number"
+          },
+          "submittedToAllocatedSeconds": {
+            "type": "number"
+          },
+          "allocatedToClosedSeconds": {
+            "type": "number"
+          },
+          "allocationAttempts": {
+            "type": "integer"
+          },
+          "failedAllocationAttempts": {
+            "type": "integer"
+          }
+        }
+      },
+      "Ticket": {
+        "type": "object",
+        "description": "events and metrics appear only in GET /api/v1/assets/tickets/{ticketId}.",
+        "required": [
+          "id",
+          "status",
+          "requesterId",
+          "items",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TicketStatus"
+          },
+          "requesterId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "40000000-0000-4000-8000-000000000001"
+          },
+          "courseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "researchLabId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketItem"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rejectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "allocatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketEvent"
+            }
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/TicketMetrics"
+          }
+        }
+      },
+      "TicketPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ticket"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        }
+      },
+      "Device": {
+        "type": "object",
+        "required": [
+          "token",
+          "checkedOutAt",
+          "dueAt",
+          "status"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Hardware assignment token: 'HW-' followed by 20 hex characters."
+          },
+          "checkedOutAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "returnedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "checkedout",
+              "overdue"
+            ]
+          },
+          "checkInCode": {
+            "type": "string",
+            "description": "Secure build only, and only in the allocate response: the one-time code a return must present. Never listed elsewhere."
+          }
+        }
+      },
+      "Allocation": {
+        "type": "object",
+        "required": [
+          "id",
+          "ticketId",
+          "assetId",
+          "assetName",
+          "assetType",
+          "category",
+          "allocatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticketId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetName": {
+            "type": "string"
+          },
+          "assetType": {
+            "$ref": "#/components/schemas/AssetType"
+          },
+          "category": {
+            "type": "string"
+          },
+          "allocatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "licenseKeys": {
+            "type": "array",
+            "description": "License allocations. Secure build, active-allocations listing: left out unless the caller is admin or the ticket's requester.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "devices": {
+            "type": "array",
+            "description": "Physical allocations.",
+            "items": {
+              "$ref": "#/components/schemas/Device"
+            }
+          }
+        }
+      },
+      "AllocationResult": {
+        "type": "object",
+        "required": [
+          "ticketId",
+          "status",
+          "allocatedAt",
+          "allocations"
+        ],
+        "properties": {
+          "ticketId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TicketStatus"
+          },
+          "allocatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "allocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Allocation"
+            }
+          }
+        }
+      },
+      "Shortage": {
+        "type": "object",
+        "required": [
+          "assetId",
+          "assetName",
+          "requested",
+          "available"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assetName": {
+            "type": "string"
+          },
+          "requested": {
+            "type": "number"
+          },
+          "available": {
+            "type": "number"
+          }
+        }
+      },
+      "ReturnRequest": {
+        "type": "object",
+        "description": "Naive build: token required (trimmed, at most 40 characters, any characters). Secure build: token and checkInCode both required, each 1..40 letters, digits or dashes starting with a letter or digit.",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Device token from the allocate response."
+          },
+          "checkInCode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,39}$",
+            "description": "Secure build only, required there. Ignored by the naive build."
+          }
+        }
+      },
+      "ReturnResult": {
+        "type": "object",
+        "required": [
+          "token",
+          "assetId",
+          "ticketId",
+          "checkedOutAt",
+          "dueAt",
+          "returnedAt",
+          "checkoutDurationHours",
+          "wasOverdue",
+          "remainingStock"
+        ],
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticketId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "checkedOutAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "returnedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "checkoutDurationHours": {
+            "type": "number"
+          },
+          "wasOverdue": {
+            "type": "boolean"
+          },
+          "remainingStock": {
+            "type": "integer"
+          }
+        }
+      },
+      "AllocationSummary": {
+        "type": "object",
+        "required": [
+          "devicesCheckedOut",
+          "devicesOverdue",
+          "licenseKeysAssigned",
+          "voucherCreditsAllocated"
+        ],
+        "properties": {
+          "devicesCheckedOut": {
+            "type": "integer"
+          },
+          "devicesOverdue": {
+            "type": "integer"
+          },
+          "licenseKeysAssigned": {
+            "type": "integer"
+          },
+          "voucherCreditsAllocated": {
+            "type": "number"
+          }
+        }
+      },
+      "ActiveAllocations": {
+        "type": "object",
+        "required": [
+          "summary",
+          "allocations"
+        ],
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "researchLabId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/AllocationSummary"
+          },
+          "allocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Allocation"
+            }
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "description": "RFC 7807 problem written by ASP.NET Core (Results.Problem or the status-code-pages middleware). traceId is added by the problem-details service.",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "ValidationProblemDetails": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProblemDetails"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "errors": {
+                "type": "object",
+                "description": "Field name to messages.",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ShortageProblemDetails": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProblemDetails"
+          },
+          {
+            "type": "object",
+            "required": [
+              "shortages"
+            ],
+            "properties": {
+              "shortages": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Shortage"
+                }
+              }
+            }
+          }
+        ],
+        "example": {
+          "type": "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+          "title": "Not enough stock to allocate this ticket.",
+          "status": 409,
+          "detail": "Nothing was allocated; the ticket stays approved and allocation can be run again later.",
+          "shortages": [
+            {
+              "assetId": "50000000-0000-4000-8000-000000000002",
+              "assetName": "Dell Latitude 7450 laptop",
+              "requested": 6,
+              "available": 5
+            }
+          ]
+        }
+      }
+    }
+  }
+}
